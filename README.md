@@ -29,8 +29,22 @@ You can change the markers in `plugins/Plot2Dynmap/config.yml`. Restart the serv
 | `infowindow` | HTML of the popup. Supports `%id%`, `%creationdate%`, `%alias%`, `%owner%`, `%rating%`, `%trusted%`, `%members%`, `%denied%`, `%flags%`, `%biome%` and `%description%`. Plots with the `hide-info` flag only show their ID. | All plot details |
 | `infoelement` | HTML of a single entry in the popup. Supports `%key%` and `%values%`. | Key and value in bold |
 | `plotstyle` | Default marker style: `strokeColor`, `strokeOpacity`, `strokeWeight`, `fillColor` and `fillOpacity` | Purple outline |
-| `custstyle` | Style overrides for single plots, by plot ID (`1,2`) or world and plot ID (`plotworld/1,2`) | Example entry |
+| `custstyle` | Style overrides for single plots, by plot ID (`1,2`) or world and plot ID (`plotworld/1,2`). Merged plots use the ID shown in their popup. | Example entry |
 | `ownerstyle` | Style overrides for all plots of an owner, by player name, or `-Server-` for server plots | Example entry |
+
+`custstyle` and `ownerstyle` entries support the same options as `plotstyle`, plus `label` to change the name shown for the marker:
+
+```yaml
+custstyle:
+  1,2:
+    strokeColor: '#00FF00'
+    label: 'Spawn'
+ownerstyle:
+  -Server-:
+    strokeColor: '#FF0000'
+```
+
+New placeholders are not added to an existing `infowindow` when updating the plugin, add them yourself if you want to use them.
 
 ## Support
 
