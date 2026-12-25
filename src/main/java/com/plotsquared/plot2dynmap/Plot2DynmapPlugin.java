@@ -8,7 +8,6 @@ import com.plotsquared.core.plot.flag.implementations.DescriptionFlag;
 import com.plotsquared.core.plot.flag.implementations.HideInfoFlag;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.util.query.PlotQuery;
-import com.sk89q.worldedit.regions.CuboidRegion;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.bstats.bukkit.Metrics;
@@ -65,6 +64,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
     private Map<String, AreaStyle> ownerStyle;
     private boolean stop;
     private Map<String, AreaMarker> resAreas = new HashMap<>();
+    private final Map<String, String> labels = new HashMap<>();
     private final BiomeCache biomeCache = new BiomeCache();
     private PlotAreaManager plotAreaManager;
 
@@ -160,16 +160,14 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
         }
         areaMarker.setLineStyle(areaStyle.strokeWeight, strokeOpacity, strokeColor);
         areaMarker.setFillStyle(fillOpacity, fillColor);
-        if (areaStyle.label != null) {
-            areaMarker.setLabel(areaStyle.label);
+        final String label = areaStyle.label == null ? plotId : areaStyle.label;
+        if (!label.equals(this.labels.put(areaMarker.getMarkerID(), label))) {
+            areaMarker.setLabel(label);
         }
     }
 
     private void handlePlot(final World world, final PlotWrapper plotWrapper, final Map<String, AreaMarker> newMap) {
         final String name = plotWrapper.plotId().toCommaSeparatedString();
-
-        double[] x;
-        double[] z;
 
         int i = 0;
 
@@ -179,21 +177,9 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
             return;
         }
 
-        for (CuboidRegion region : plotObject.getRegions()) {
-
-            x = new double[4];
-            z = new double[4];
-            x[0] = region.getMinimumPoint().x();
-            z[0] = region.getMinimumPoint().z();
-
-            x[1] = region.getMinimumPoint().x();
-            z[1] = region.getMaximumPoint().z() + 1;
-
-            x[2] = region.getMaximumPoint().x() + 1;
-            z[2] = region.getMaximumPoint().z() + 1;
-
-            x[3] = region.getMaximumPoint().x() + 1;
-            z[3] = region.getMinimumPoint().z();
+        for (final PlotOutline outline : PlotOutline.of(plotObject.getRegions())) {
+            final double[] x = outline.x();
+            final double[] z = outline.z();
 
             final String markerId = world.getName() + "_" + name + (i == 0 ? "" : "-" + i);
             AreaMarker areaMarker = this.resAreas.remove(markerId); /* Existing area? */
@@ -204,7 +190,6 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
                 }
             } else {
                 areaMarker.setCornerLocations(x, z); /* Replace corner locations */
-                areaMarker.setLabel(name); /* Update label */
             }
 
             addStyle(name, world.getName(), areaMarker, plotWrapper);
@@ -229,14 +214,14 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
             final Collection<?> hiddenFlags = getHiddenFlags();
             for (final World world : getServer().getWorlds()) {
                 if (plotAreaManager.hasPlotArea(world.getName())) {
-                    final List<Plot> plots = PlotQuery.newQuery().inWorld(world.getName()).asList();
+                    // Merged plots share a single marker, which is drawn for their base plot
+                    final List<Plot> plots = PlotQuery.newQuery().inWorld(world.getName()).asList().stream()
+                            .filter(plot -> plot.hasOwner() && plot.isBasePlot())
+                            .toList();
                     if (this.infoWindow.contains("%biome%")) {
-                        this.biomeCache.update(world, plots.stream().filter(Plot::hasOwner).toList());
+                        this.biomeCache.update(world, plots);
                     }
                     for (final Plot plot : plots) {
-                        if (!plot.hasOwner()) {
-                            continue;
-                        }
                         final String owner = DBFunc.SERVER.equals(plot.getOwner())
                                 ? SERVER_OWNER
                                 : PlotSquared.get().getImpromptuUUIDPipeline().getSingle(plot.getOwnerAbs(), 50);
@@ -323,6 +308,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
 
         /* Now, review old map - anything left is gone */
         for (final AreaMarker oldMap : this.resAreas.values()) {
+            this.labels.remove(oldMap.getMarkerID());
             oldMap.deleteMarker();
         }
 
