@@ -1,23 +1,49 @@
 # Plot2Dynmap
-This is an official PlotSquared addon which adds a marker around claimed PlotSquared plots in the dynmap interface. A simple mouseover will show more detailed information including:
-- Plot ID
-- Plot alias
-- Plot owner
-- Plot helpers
-- Plot flags
+[![Join us on Discord](https://img.shields.io/discord/268444645527126017.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/intellectualsites)
+[![bStats Servers](https://img.shields.io/bstats/servers/6400)](https://bstats.org/plugin/bukkit/Plot2Dynmap/6400)
 
-### Download Plot2Dynmap
+## What is Plot2Dynmap?
 
-The download is available at [Modrinth](https://modrinth.com/plugin/plot2dynmap).
+Plot2Dynmap is an official PlotSquared addon that adds a marker around every claimed plot on your Dynmap web map. Clicking a marker shows the plot ID, alias, owner, trusted players, members, flags and more.
 
-This addon requires PlotSquared and Dynmap to be installed. You can get them below:
+![Claimed plots outlined on the Dynmap web map](https://i.imgur.com/RbOwCuY.png)
 
-- [PlotSquared](https://www.spigotmc.org/resources/77506/)
-- [Dynmap](https://modrinth.com/plugin/dynmap)
+## Requirements
 
-## Preview
+- A Paper or Spigot server on 1.20.1 or newer, running Java 21 or newer
+- [PlotSquared](https://www.spigotmc.org/resources/77506/) 7.x
+- Dynmap, in a version that supports your server version. For Minecraft 26.1 and newer, use the [Dynmap Community Edition](https://github.com/webbukkit/dynmap/releases).
 
-![](http://i.imgur.com/RbOwCuY.png)
+Plot2Dynmap only adds the markers, the map itself is rendered by Dynmap. If you see plot markers on a black background, run `/dynmap fullrender <world>` to render the existing terrain.
 
-Support is available on [discord](https://discord.gg/intellectualsites) server. If you encounter an issue or want to add a feature,
-you are welcome to open an issue or raise a pull request.
+## Configuration
+
+You can change the markers in `plugins/Plot2Dynmap/config.yml`. Restart the server to apply your changes.
+
+| Option | Description | Default |
+|---|---|---|
+| `update.period` | Time between marker updates in seconds, at least `15` | `300` |
+| `layer.name` | Name of the marker layer on the web map | `PlotSquared` |
+| `layer.hidebydefault` | Hide the layer until it is enabled on the web map | `false` |
+| `layer.layerprio` | Position of the layer in the layer list | `0` |
+| `infowindow` | HTML of the popup. Supports `%id%`, `%creationdate%`, `%alias%`, `%owner%`, `%rating%`, `%trusted%`, `%members%`, `%denied%` and `%flags%`. | All plot details |
+| `infoelement` | HTML of a single entry in the popup. Supports `%key%` and `%values%`. | Key and value in bold |
+| `plotstyle` | Default marker style: `strokeColor`, `strokeOpacity`, `strokeWeight`, `fillColor` and `fillOpacity` | Purple outline |
+| `custstyle` | Style overrides for single plots, by plot ID (`1,2`) or world and plot ID (`plotworld/1,2`) | Example entry |
+| `ownerstyle` | Style overrides for all plots of an owner, by player name | Example entry |
+
+## Support
+
+If you have any questions or need help with something, please join our Discord server:
+
+[![Join us on Discord](https://discordapp.com/api/guilds/268444645527126017/widget.png?style=banner2)](https://discord.gg/intellectualsites)
+
+## Downloads
+
+Releases are available on [Modrinth](https://modrinth.com/plugin/plot2dynmap).
+
+## Contributing
+
+Found a bug or want to suggest a feature? Open an issue on the [issue tracker](https://github.com/IntellectualSites/Plot2Dynmap/issues). Pull requests are welcome.
+
+Building Plot2Dynmap requires Java 21. Run `./gradlew build`, the plugin is then located in `build/libs`.

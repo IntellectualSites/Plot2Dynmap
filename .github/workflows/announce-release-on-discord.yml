@@ -19,7 +19,4 @@ jobs:
             ""
             "Click here to view changelog: https://github.com/IntellectualSites/Plot2Dynmap/releases/tag/${{ github.event.release.tag_name }}"
             ""
-            "The primary download is available at Modrinth: <https://modrinth.com/plugin/plot2dynmap/version/${{ github.event.release.tag_name }}>"
-            ""
-            "An alternative download is available at:"
-            "- Spigot: <https://www.spigotmc.org/resources/1292/>"
+            "The download is available at Modrinth: <https://modrinth.com/plugin/plot2dynmap/version/${{ github.event.release.tag_name }}>"

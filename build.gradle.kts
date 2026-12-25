@@ -9,16 +9,23 @@ plugins {
     alias(libs.plugins.minotaur)
 }
 
-the<JavaPluginExtension>().toolchain {
-    languageVersion.set(JavaLanguageVersion.of(21))
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
+}
+
+tasks {
+    compileJava.configure {
+        options.release.set(21)
+    }
+
+    withType<AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
 }
 
 configurations.all {
     attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 21)
-}
-
-tasks.compileJava.configure {
-    options.release.set(21)
 }
 
 version = "7.0.1-SNAPSHOT"
@@ -56,14 +63,14 @@ bukkit {
     description = "This plugin adds a marker around claimed PlotSquared plots in the dynmap interface"
     version = rootProject.version.toString()
     depend = listOf("PlotSquared", "dynmap")
-    website = "https://www.spigotmc.org/resources/1292/"
+    website = "https://modrinth.com/plugin/plot2dynmap"
 }
 
 tasks.named("build").configure {
     dependsOn("shadowJar")
 }
 
-val supportedVersions = listOf("1.20", "1.20.1")
+val supportedVersions = listOf("1.20.1", "1.20.2", "1.21.11", "26.1.2", "26.2", "26.3")
 
 modrinth {
     token.set(System.getenv("MODRINTH_TOKEN"))
@@ -73,7 +80,7 @@ modrinth {
     versionType.set("release")
     uploadFile.set(file("build/libs/${rootProject.name}-${project.version}.jar"))
     gameVersions.addAll(supportedVersions)
-    loaders.addAll(listOf("paper", "purpur", "spigot"))
+    loaders.addAll(listOf("paper", "spigot"))
     syncBodyFrom.set(rootProject.file("README.md").readText())
     changelog.set("The changelog is available on GitHub: https://github" +
             ".com/IntellectualSites/Plot2Dynmap/releases/tag/${project.version}")
