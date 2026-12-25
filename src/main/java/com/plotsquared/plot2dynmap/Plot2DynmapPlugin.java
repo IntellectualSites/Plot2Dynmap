@@ -151,17 +151,17 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
 
             x = new double[4];
             z = new double[4];
-            x[0] = region.getMinimumPoint().getX();
-            z[0] = region.getMinimumPoint().getZ();
+            x[0] = region.getMinimumPoint().x();
+            z[0] = region.getMinimumPoint().z();
 
-            x[1] = region.getMinimumPoint().getX();
-            z[1] = region.getMaximumPoint().getZ() + 1;
+            x[1] = region.getMinimumPoint().x();
+            z[1] = region.getMaximumPoint().z() + 1;
 
-            x[2] = region.getMaximumPoint().getX() + 1;
-            z[2] = region.getMaximumPoint().getZ() + 1;
+            x[2] = region.getMaximumPoint().x() + 1;
+            z[2] = region.getMaximumPoint().z() + 1;
 
-            x[3] = region.getMaximumPoint().getX() + 1;
-            z[3] = region.getMinimumPoint().getZ();
+            x[3] = region.getMaximumPoint().x() + 1;
+            z[3] = region.getMinimumPoint().z();
 
             final String markerId = world.getName() + "_" + name + (i == 0 ? "" : "-" + i);
             AreaMarker areaMarker = this.resAreas.remove(markerId); /* Existing area? */
@@ -221,8 +221,13 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
                         if (trusted_list.length > 0) {
                             trusted = StringUtils.join(trusted_list, ",");
                         }
-                        String denied = "";
                         final String[] denied_list = new String[plot.getDenied().size()];
+                        i = 0;
+                        for (final UUID deniedPlayer : plot.getDenied()) {
+                            denied_list[i] = PlotSquared.get().getImpromptuUUIDPipeline().getSingle(deniedPlayer, 20);
+                            i++;
+                        }
+                        String denied = "";
                         if (denied_list.length > 0) {
                             denied = StringUtils.join(denied_list, ",");
                         }
@@ -328,7 +333,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
             return;
         }
 
-        final int minZoom = config.getInt("layer.minimumpoint.zoom", 0);
+        final int minZoom = config.getInt("layer.minzoom", 0);
         if (minZoom > 0) {
             markerSet.setMinZoom(minZoom);
         }
