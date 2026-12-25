@@ -26,11 +26,11 @@ You can change the markers in `plugins/Plot2Dynmap/config.yml`. Restart the serv
 | `layer.name` | Name of the marker layer on the web map | `PlotSquared` |
 | `layer.hidebydefault` | Hide the layer until it is enabled on the web map | `false` |
 | `layer.layerprio` | Position of the layer in the layer list | `0` |
-| `infowindow` | HTML of the popup. Supports `%id%`, `%creationdate%`, `%alias%`, `%owner%`, `%rating%`, `%trusted%`, `%members%`, `%denied%` and `%flags%`. | All plot details |
+| `infowindow` | HTML of the popup. Supports `%id%`, `%creationdate%`, `%alias%`, `%owner%`, `%rating%`, `%trusted%`, `%members%`, `%denied%`, `%flags%`, `%biome%` and `%description%`. Plots with the `hide-info` flag only show their ID. | All plot details |
 | `infoelement` | HTML of a single entry in the popup. Supports `%key%` and `%values%`. | Key and value in bold |
 | `plotstyle` | Default marker style: `strokeColor`, `strokeOpacity`, `strokeWeight`, `fillColor` and `fillOpacity` | Purple outline |
 | `custstyle` | Style overrides for single plots, by plot ID (`1,2`) or world and plot ID (`plotworld/1,2`) | Example entry |
-| `ownerstyle` | Style overrides for all plots of an owner, by player name | Example entry |
+| `ownerstyle` | Style overrides for all plots of an owner, by player name, or `-Server-` for server plots | Example entry |
 
 ## Support
 

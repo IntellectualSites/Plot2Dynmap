@@ -5,7 +5,8 @@ import com.plotsquared.core.plot.PlotId;
 
 record PlotWrapper(String owner, String helpers, String trusted, String denied,
                    PlotId plotId, String alias, String flags,
-                   PlotArea area, String creationDate, String rating) {
+                   PlotArea area, String creationDate, String rating,
+                   String biome, String description, boolean hideInfo) {
 
     /**
      * @deprecated Scheduled for removal in favor of record accessors.
