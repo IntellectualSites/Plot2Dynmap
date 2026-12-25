@@ -26,6 +26,7 @@ You can change the markers in `plugins/Plot2Dynmap/config.yml`. Restart the serv
 | `layer.name` | Name of the marker layer on the web map | `PlotSquared` |
 | `layer.hidebydefault` | Hide the layer until it is enabled on the web map | `false` |
 | `layer.layerprio` | Position of the layer in the layer list | `0` |
+| `layer.minzoom` | Minimum zoom level at which the markers are shown, `0` shows them at every level | `0` |
 | `infowindow` | HTML of the popup. Supports `%id%`, `%creationdate%`, `%alias%`, `%owner%`, `%rating%`, `%trusted%`, `%members%`, `%denied%`, `%flags%`, `%biome%` and `%description%`. Plots with the `hide-info` flag only show their ID. | All plot details |
 | `infoelement` | HTML of a single entry in the popup. Supports `%key%` and `%values%`. | Key and value in bold |
 | `plotstyle` | Default marker style: `strokeColor`, `strokeOpacity`, `strokeWeight`, `fillColor` and `fillOpacity` | Purple outline |
