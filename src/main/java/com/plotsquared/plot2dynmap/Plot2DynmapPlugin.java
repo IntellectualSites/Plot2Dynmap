@@ -2,8 +2,10 @@ package com.plotsquared.plot2dynmap;
 
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.Settings;
+import com.plotsquared.core.database.DBFunc;
 import com.plotsquared.core.plot.Plot;
-import com.plotsquared.core.plot.flag.PlotFlag;
+import com.plotsquared.core.plot.flag.implementations.DescriptionFlag;
+import com.plotsquared.core.plot.flag.implementations.HideInfoFlag;
 import com.plotsquared.core.plot.world.PlotAreaManager;
 import com.plotsquared.core.util.query.PlotQuery;
 import com.sk89q.worldedit.regions.CuboidRegion;
@@ -25,12 +27,14 @@ import org.dynmap.markers.MarkerSet;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
+import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * A lot of this code is reused from the examples provided by 'mikeprimm' - creator of dynmap
@@ -41,7 +45,15 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
     private static final String DEF_INFO_ELEMENT = "%key% <span style=\"font-weight:bold;\">%values%</span><br>";
     private static final String DEF_INFO_WINDOW =
             "<div class=\"infowindow\">" + "<span style=\"font-size:120%;\">%id%</span><br>" + "%creationdate%" +
-                    "%alias%" + "%owner%" + "%members%" + "%trusted%" + "%rating%" + "%denied%" + "%flags%" + "</div>";
+                    "%alias%" + "%owner%" + "%members%" + "%trusted%" + "%rating%" + "%denied%" + "%flags%" + "%biome%" +
+                    "%description%" + "</div>";
+    private static final String HIDDEN_INFO_WINDOW =
+            "<div class=\"infowindow\"><span style=\"font-size:120%;\">%id%</span></div>";
+
+    /**
+     * Owner name of server plots. The dashes prevent conflicts with player names.
+     */
+    private static final String SERVER_OWNER = "-Server-";
 
     private static MarkerSet markerSet;
     private long updatePeriod;
@@ -53,10 +65,11 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
     private Map<String, AreaStyle> ownerStyle;
     private boolean stop;
     private Map<String, AreaMarker> resAreas = new HashMap<>();
+    private final BiomeCache biomeCache = new BiomeCache();
     private PlotAreaManager plotAreaManager;
 
     private String formatInfoWindow(final PlotWrapper plot) {
-        String v = "<div class=\"plotinfo\">" + this.infoWindow + "</div>";
+        String v = "<div class=\"plotinfo\">" + (plot.hideInfo() ? HIDDEN_INFO_WINDOW : this.infoWindow) + "</div>";
         v = v.replace("%id%", plot.plotId().toCommaSeparatedString());
         v = v.replace(
                 "%alias%",
@@ -76,7 +89,26 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
                 this.infoElement.replace("%values%", plot.creationDate()).replace("%key%", "Creation Date")
         );
         v = v.replace("%rating%", this.infoElement.replace("%values%", plot.rating()).replace("%key%", "Rating"));
+        v = v.replace("%biome%", this.infoElement.replace("%values%", plot.biome()).replace("%key%", "Biome"));
+        v = v.replace(
+                "%description%",
+                this.infoElement
+                        .replace("%key%", "Description")
+                        .replace("%values%", StringEscapeUtils.escapeHtml4(plot.description()))
+        );
         return v;
+    }
+
+    /**
+     * The flags PlotSquared hides in the plot info. The setting doesn't exist in all supported PlotSquared versions, so it can't
+     * be accessed directly.
+     */
+    private static Collection<?> getHiddenFlags() {
+        try {
+            return (Collection<?>) Settings.General.class.getField("HIDDEN_PLOT_INFO_FLAGS").get(null);
+        } catch (final ReflectiveOperationException e) {
+            return List.of();
+        }
     }
 
     private void addStyle(final String plotId, final String worldId, final AreaMarker areaMarker, final PlotWrapper plot) {
@@ -151,17 +183,17 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
 
             x = new double[4];
             z = new double[4];
-            x[0] = region.getMinimumPoint().getX();
-            z[0] = region.getMinimumPoint().getZ();
+            x[0] = region.getMinimumPoint().x();
+            z[0] = region.getMinimumPoint().z();
 
-            x[1] = region.getMinimumPoint().getX();
-            z[1] = region.getMaximumPoint().getZ() + 1;
+            x[1] = region.getMinimumPoint().x();
+            z[1] = region.getMaximumPoint().z() + 1;
 
-            x[2] = region.getMaximumPoint().getX() + 1;
-            z[2] = region.getMaximumPoint().getZ() + 1;
+            x[2] = region.getMaximumPoint().x() + 1;
+            z[2] = region.getMaximumPoint().z() + 1;
 
-            x[3] = region.getMaximumPoint().getX() + 1;
-            z[3] = region.getMinimumPoint().getZ();
+            x[3] = region.getMaximumPoint().x() + 1;
+            z[3] = region.getMinimumPoint().z();
 
             final String markerId = world.getName() + "_" + name + (i == 0 ? "" : "-" + i);
             AreaMarker areaMarker = this.resAreas.remove(markerId); /* Existing area? */
@@ -194,13 +226,20 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
 
         final Map<String, AreaMarker> newMap = new HashMap<>(); /* Build new map */
         try {
+            final Collection<?> hiddenFlags = getHiddenFlags();
             for (final World world : getServer().getWorlds()) {
                 if (plotAreaManager.hasPlotArea(world.getName())) {
-                    for (final Plot plot : PlotQuery.newQuery().inWorld(world.getName())) {
+                    final List<Plot> plots = PlotQuery.newQuery().inWorld(world.getName()).asList();
+                    if (this.infoWindow.contains("%biome%")) {
+                        this.biomeCache.update(world, plots.stream().filter(Plot::hasOwner).toList());
+                    }
+                    for (final Plot plot : plots) {
                         if (!plot.hasOwner()) {
                             continue;
                         }
-                        String owner = PlotSquared.get().getImpromptuUUIDPipeline().getSingle(plot.getOwnerAbs(), 50);
+                        final String owner = DBFunc.SERVER.equals(plot.getOwner())
+                                ? SERVER_OWNER
+                                : PlotSquared.get().getImpromptuUUIDPipeline().getSingle(plot.getOwnerAbs(), 50);
                         final String[] helpers_list = new String[plot.getMembers().size()];
                         int i = 0;
                         for (UUID member : plot.getMembers()) {
@@ -221,8 +260,13 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
                         if (trusted_list.length > 0) {
                             trusted = StringUtils.join(trusted_list, ",");
                         }
-                        String denied = "";
                         final String[] denied_list = new String[plot.getDenied().size()];
+                        i = 0;
+                        for (final UUID deniedPlayer : plot.getDenied()) {
+                            denied_list[i] = PlotSquared.get().getImpromptuUUIDPipeline().getSingle(deniedPlayer, 20);
+                            i++;
+                        }
+                        String denied = "";
                         if (denied_list.length > 0) {
                             denied = StringUtils.join(denied_list, ",");
                         }
@@ -236,17 +280,11 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
                         if (plotFlags.size() > 0) {
                             flags = StringUtils.join(plotFlags, ",");
                         }*/
-                        final StringBuilder flagBuilder = new StringBuilder();
-                        final Iterator<PlotFlag<?, ?>> iterator = plot.getFlags().iterator();
-                        while (iterator.hasNext()) {
-                            final PlotFlag<?, ?> entry = iterator.next();
-                            flagBuilder.append(String.format("%s = %s", entry.getName(), entry.getValue()));
-                            if (iterator.hasNext()) {
-                                flagBuilder.append(", ");
-                            }
-                        }
-
-                        String flags = flagBuilder.toString();
+                        String flags = plot.getFlags().stream()
+                                .filter(flag -> hiddenFlags.stream()
+                                        .noneMatch(hidden -> flag.getName().equalsIgnoreCase(String.valueOf(hidden))))
+                                .map(flag -> String.format("%s = %s", flag.getName(), flag.getValue()))
+                                .collect(Collectors.joining(", "));
                         flags = flags.isEmpty() ? "None" : flags;
 
                         final long creationDate = Long.parseLong(String.valueOf(plot.getTimestamp()));
@@ -256,7 +294,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
 
                         final String rating;
                         if (Double.isNaN(plot.getAverageRating())) {
-                            rating = "NaN";
+                            rating = "None";
                         } else if (!Settings.General.SCIENTIFIC) {
                             BigDecimal roundRating = BigDecimal.valueOf(plot.getAverageRating()).setScale(
                                     2,
@@ -267,9 +305,13 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
                             rating = Double.toString(plot.getAverageRating());
                         }
 
+                        final String descriptionFlag = plot.getFlag(DescriptionFlag.class);
+                        final String description = descriptionFlag.isEmpty() ? "None" : descriptionFlag;
+
                         final PlotWrapper plotWrapper =
                                 new PlotWrapper(owner, helpers, trusted, denied, plot.getId(), alias, flags, plot.getArea(),
-                                        newDate, rating
+                                        newDate, rating, this.biomeCache.get(plot), description,
+                                        plot.getFlag(HideInfoFlag.class)
                                 );
                         handlePlot(world, plotWrapper, newMap);
                     }
@@ -328,7 +370,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
             return;
         }
 
-        final int minZoom = config.getInt("layer.minimumpoint.zoom", 0);
+        final int minZoom = config.getInt("layer.minzoom", 0);
         if (minZoom > 0) {
             markerSet.setMinZoom(minZoom);
         }
