@@ -38,16 +38,15 @@ repositories {
 }
 
 dependencies {
-    implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
-    compileOnly("com.intellectualsites.plotsquared:plotsquared-core") {
+    compileOnly(libs.plotsquaredCore) {
         exclude(group = "worldedit-core")
     }
-    compileOnly("io.papermc.paper:paper-api")
+    compileOnly(libs.paper)
     compileOnly(libs.worldedit)
     compileOnly(libs.dynmapCore) { isTransitive = false }
     compileOnly(libs.dynmapApi) { isTransitive = false }
-    implementation("org.bstats:bstats-bukkit")
-    implementation("org.bstats:bstats-base")
+    implementation(libs.bstatsBukkit)
+    implementation(libs.bstatsBase)
 }
 
 tasks.named<ShadowJar>("shadowJar") {

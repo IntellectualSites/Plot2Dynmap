@@ -1,10 +1,14 @@
 [versions]
+# Paper
+paper = "1.21.8-R0.1-20250906.215025-55"
+
 # Plugins
+plotsquared = "7.5.12"
 worldedit = "7.4.2"
 dynmap = "3.6"
 
 # Third party
-bstats = "3.0.0"
+bstats = "3.2.1"
 
 # Gradle plugins
 shadow = "9.6.1"
@@ -12,10 +16,18 @@ bukkityml = "0.6.0"
 minotaur = "2.10.0"
 
 [libraries]
+# Paper
+paper = { group = "io.papermc.paper", name = "paper-api", version.ref = "paper" }
+
 # Plugins
+plotsquaredCore = { group = "com.intellectualsites.plotsquared", name = "plotsquared-core", version.ref = "plotsquared" }
 worldedit = { group = "com.sk89q.worldedit", name = "worldedit-bukkit", version.ref = "worldedit" }
 dynmapCore = { group = "us.dynmap", name = "DynmapCoreAPI", version.ref = "dynmap" }
 dynmapApi = { group = "us.dynmap", name = "dynmap-api", version.ref = "dynmap" }
+
+# Third party
+bstatsBukkit = { group = "org.bstats", name = "bstats-bukkit", version.ref = "bstats" }
+bstatsBase = { group = "org.bstats", name = "bstats-base", version.ref = "bstats" }
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
