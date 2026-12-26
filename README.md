@@ -8,9 +8,13 @@ Plot2Dynmap is an official PlotSquared addon that adds a marker around every cla
 
 ![Claimed plots outlined on the Dynmap web map](https://i.imgur.com/RbOwCuY.png)
 
+## Downloads
+
+Releases are available on [Modrinth](https://modrinth.com/plugin/plot2dynmap).
+
 ## Requirements
 
-- A Paper or Spigot server on 1.20.1 or newer, running Java 21 or newer
+- A Paper or Spigot server on 1.20.1, 1.20.2, 1.21.11, or 26.1.2 and newer, running Java 21 or newer
 - [PlotSquared](https://www.spigotmc.org/resources/77506/) 7.x
 - Dynmap, in a version that supports your server version. For Minecraft 26.1 and newer, use the [Dynmap Community Edition](https://github.com/webbukkit/dynmap/releases).
 
@@ -52,10 +56,6 @@ New placeholders are not added to an existing `infowindow` when updating the plu
 If you have any questions or need help with something, please join our Discord server:
 
 [![Join us on Discord](https://discordapp.com/api/guilds/268444645527126017/widget.png?style=banner2)](https://discord.gg/intellectualsites)
-
-## Downloads
-
-Releases are available on [Modrinth](https://modrinth.com/plugin/plot2dynmap).
 
 ## Contributing
 
