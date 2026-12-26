@@ -8,5 +8,8 @@
     "Renovate"
   ],
   "rebaseWhen": "conflicted",
-  "automerge": true
+  "automerge": true,
+  "ignoreDeps": [
+    "io.papermc.paper:paper-api"
+  ]
 }
