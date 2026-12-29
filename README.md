@@ -41,6 +41,7 @@ You can change the markers in `plugins/Plot2Map/config.yml`. Restart the server 
 | Option | Description | Default |
 |---|---|---|
 | `update.period` | Time between marker updates in seconds, at least `15` | `300` |
+| `update.onchange` | Also update the markers a few seconds after a plot is claimed, merged, deleted or changed in another way. New aliases are shown with the next periodic update | `true` |
 | `layers.players`, `layers.server` | Player and server plots can be toggled separately on the web map | |
 | `layers.<layer>.name` | Name of the layer on the web map | `Plots`, `Server plots` |
 | `layers.<layer>.hidebydefault` | Hide the layer until it is enabled on the web map | `false` |

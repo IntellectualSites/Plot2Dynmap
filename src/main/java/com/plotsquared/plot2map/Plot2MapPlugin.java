@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.logging.Level;
 import java.util.stream.Stream;
@@ -35,6 +36,12 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
      */
     private static final String OLD_NAME = "Plot2Dynmap";
 
+    /**
+     * Delay between a change and the update in ticks. Many events are called before the change is made, and all changes in the
+     * meantime are part of the same update.
+     */
+    private static final long CHANGE_DELAY = 100L;
+
     private final List<PlotMap> maps = new ArrayList<>();
     private long updatePeriod;
     private PlotTemplates templates;
@@ -43,7 +50,9 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
     private Map<String, AreaStyle> cusWildStyle;
     private Map<String, AreaStyle> ownerStyle;
     private final Map<String, PlotIcon> icons = new HashMap<>();
-    private boolean stop;
+    private final AtomicBoolean updatePending = new AtomicBoolean();
+    private PlotChangeListener changeListener;
+    private volatile boolean stop;
     private final BiomeCache biomeCache = new BiomeCache();
     private PlotAreaManager plotAreaManager;
 
@@ -91,9 +100,33 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         );
     }
 
+    /**
+     * Updates the markers periodically.
+     */
     @Override
     public void run() {
-        if (stop) {
+        updateMarkers();
+        if (!this.stop) {
+            getServer().getScheduler().runTaskLaterAsynchronously(this, this, updatePeriod);
+        }
+    }
+
+    /**
+     * Updates the markers soon, without affecting the periodic updates.
+     */
+    private void requestUpdate() {
+        if (this.stop || !this.updatePending.compareAndSet(false, true)) {
+            return;
+        }
+        getServer().getScheduler().runTaskLaterAsynchronously(this, () -> {
+            // Changes made from now on may not be part of this update anymore
+            this.updatePending.set(false);
+            updateMarkers();
+        }, CHANGE_DELAY);
+    }
+
+    private synchronized void updateMarkers() {
+        if (this.stop) {
             return;
         }
 
@@ -124,8 +157,6 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
                 getLogger().log(Level.SEVERE, "Failed to update the plot markers", e);
             }
         }
-
-        getServer().getScheduler().runTaskLaterAsynchronously(this, this, updatePeriod);
     }
 
     @Override
@@ -197,6 +228,20 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         this.updatePeriod = per * 20L;
         this.stop = false;
         getServer().getScheduler().runTaskLaterAsynchronously(this, this, 420L);
+
+        if (config.getBoolean("update.onchange")) {
+            this.changeListener = new PlotChangeListener(this::requestUpdate);
+            PlotSquared.get().getEventDispatcher().registerListener(this.changeListener);
+        }
+    }
+
+    @Override
+    public void onDisable() {
+        this.stop = true;
+        if (this.changeListener != null) {
+            PlotSquared.get().getEventDispatcher().unregisterListener(this.changeListener);
+            this.changeListener = null;
+        }
     }
 
     /**

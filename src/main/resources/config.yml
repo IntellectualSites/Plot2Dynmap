@@ -1,6 +1,8 @@
 update:
   # Time between marker updates in seconds, at least 15
   period: 300
+  # Also update the markers a few seconds after a plot is claimed, merged, deleted or changed in another way
+  onchange: true
 
 # Player and server plots can be toggled separately on the web map
 layers:
