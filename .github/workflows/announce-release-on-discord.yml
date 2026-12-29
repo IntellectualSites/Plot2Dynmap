@@ -6,9 +6,9 @@ jobs:
   send_announcement:
     uses: IntellectualSites/.github/.github/workflows/announce-release-on-discord.yml@main
     with:
-      name: Plot2Dynmap
+      name: Plot2Map
       emoji: "<:plot2dynmap:734425478001328189>"
       roles: "<@&673138796690276352>"
-      download: "[Modrinth](<https://modrinth.com/plugin/plot2dynmap/version/${{ github.event.release.tag_name }}>)"
+      download: "[Modrinth](<https://modrinth.com/plugin/plot2map/version/${{ github.event.release.tag_name }}>)"
     secrets:
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}

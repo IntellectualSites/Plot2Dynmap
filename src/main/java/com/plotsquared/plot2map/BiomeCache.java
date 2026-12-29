@@ -1,4 +1,4 @@
-package com.plotsquared.plot2dynmap;
+package com.plotsquared.plot2map;
 
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.location.Location;
@@ -47,7 +47,7 @@ final class BiomeCache {
     }
 
     String get(final Plot plot) {
-        return this.biomes.getOrDefault(plot, "Unknown");
+        return this.biomes.getOrDefault(plot, "");
     }
 
     private static String format(final BiomeType biome) {

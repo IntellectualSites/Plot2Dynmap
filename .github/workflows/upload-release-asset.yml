@@ -8,6 +8,6 @@ jobs:
       contents: write
     uses: IntellectualSites/.github/.github/workflows/upload-release-assets.yml@main
     with:
-      files: 'build/libs/Plot2Dynmap-*.jar'
+      files: 'build/libs/Plot2Map-*.jar'
     secrets:
       MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
