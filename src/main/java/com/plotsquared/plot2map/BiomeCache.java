@@ -1,4 +1,4 @@
-package com.plotsquared.plot2dynmap;
+package com.plotsquared.plot2map;
 
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.location.Location;

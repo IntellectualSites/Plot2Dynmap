@@ -1,4 +1,4 @@
-package com.plotsquared.plot2dynmap;
+package com.plotsquared.plot2map;
 
 import org.bukkit.plugin.Plugin;
 import org.dynmap.DynmapAPI;

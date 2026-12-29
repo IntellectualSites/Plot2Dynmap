@@ -1,16 +1,16 @@
-# Plot2Dynmap
+# Plot2Map
 [![Join us on Discord](https://img.shields.io/discord/268444645527126017.svg?label=&logo=discord&logoColor=ffffff&color=7389D8&labelColor=6A7EC2)](https://discord.gg/intellectualsites)
 [![bStats Servers](https://img.shields.io/bstats/servers/6400)](https://bstats.org/plugin/bukkit/Plot2Dynmap/6400)
 
-## What is Plot2Dynmap?
+## What is Plot2Map?
 
-Plot2Dynmap is an official PlotSquared addon that adds a marker around every claimed plot on your Dynmap or squaremap web map. Clicking a marker shows the plot ID, alias, owner, trusted players, members, flags and more.
+Plot2Map is an official PlotSquared addon that adds a marker around every claimed plot on your Dynmap or squaremap web map. Clicking a marker shows the plot ID, alias, owner, trusted players, members, flags and more.
 
 ![Claimed plots outlined on the Dynmap web map](https://i.imgur.com/RbOwCuY.png)
 
 ## Downloads
 
-Releases are available on [Modrinth](https://modrinth.com/plugin/plot2dynmap).
+Releases are available on [Modrinth](https://modrinth.com/plugin/plot2map).
 
 ## Requirements
 
@@ -20,11 +20,17 @@ Releases are available on [Modrinth](https://modrinth.com/plugin/plot2dynmap).
   - Dynmap. For Minecraft 26.1 and newer, use the [Dynmap Community Edition](https://github.com/webbukkit/dynmap/releases).
   - [squaremap](https://modrinth.com/plugin/squaremap), which requires Paper
 
-Plot2Dynmap only adds the markers, the map itself is rendered by Dynmap or squaremap. If both are installed, the markers are added to both. If you see plot markers on a black background, run `/dynmap fullrender <world>` or `/squaremap fullrender <world>` to render the existing terrain.
+Plot2Map only adds the markers, the map itself is rendered by Dynmap or squaremap. If both are installed, the markers are added to both. If you see plot markers on a black background, run `/dynmap fullrender <world>` or `/squaremap fullrender <world>` to render the existing terrain.
+
+## Updating from Plot2Dynmap
+
+Plot2Map is the new name of Plot2Dynmap. To update, delete the old `Plot2Dynmap` jar from your `plugins` folder before adding the new one. Plot2Map does not start while Plot2Dynmap is still installed.
+
+Your existing `plugins/Plot2Dynmap/config.yml` is copied to `plugins/Plot2Map` on the first start. You can delete the old folder afterwards.
 
 ## Configuration
 
-You can change the markers in `plugins/Plot2Dynmap/config.yml`. Restart the server to apply your changes.
+You can change the markers in `plugins/Plot2Map/config.yml`. Restart the server to apply your changes.
 
 | Option | Description | Default |
 |---|---|---|
@@ -61,6 +67,6 @@ If you have any questions or need help with something, please join our Discord s
 
 ## Contributing
 
-Found a bug or want to suggest a feature? Open an issue on the [issue tracker](https://github.com/IntellectualSites/Plot2Dynmap/issues). Pull requests are welcome.
+Found a bug or want to suggest a feature? Open an issue on the [issue tracker](https://github.com/IntellectualSites/Plot2Map/issues). Pull requests are welcome.
 
-Building Plot2Dynmap requires Java 21. Run `./gradlew build`, the plugin is then located in `build/libs`.
+Building Plot2Map requires Java 21. Run `./gradlew build`, the plugin is then located in `build/libs`.

@@ -1,4 +1,4 @@
-package com.plotsquared.plot2dynmap;
+package com.plotsquared.plot2map;
 
 import java.util.List;
 

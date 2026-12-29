@@ -1,4 +1,4 @@
-package com.plotsquared.plot2dynmap;
+package com.plotsquared.plot2map;
 
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.configuration.Settings;
@@ -19,8 +19,12 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -34,7 +38,7 @@ import java.util.logging.Level;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("unused")
-public class Plot2DynmapPlugin extends JavaPlugin implements Runnable {
+public class Plot2MapPlugin extends JavaPlugin implements Runnable {
 
     private static final String DEF_INFO_ELEMENT = "%key% <span style=\"font-weight:bold;\">%values%</span><br>";
     private static final String DEF_INFO_WINDOW =
@@ -48,6 +52,11 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Runnable {
      * Owner name of server plots. The dashes prevent conflicts with player names.
      */
     private static final String SERVER_OWNER = "-Server-";
+
+    /**
+     * Name of this plugin before version 8.
+     */
+    private static final String OLD_NAME = "Plot2Dynmap";
 
     private final List<PlotMap> maps = new ArrayList<>();
     private long updatePeriod;
@@ -266,12 +275,20 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Runnable {
     public void onEnable() {
         // Just to be safe on our side. Prior versions should not load anyway...
         if (!Bukkit.getPluginManager().getPlugin("PlotSquared").getDescription().getVersion().startsWith("7")) {
-            getLogger().severe("PlotSquared 7.x is required for Plot2Dynmap to work!");
+            getLogger().severe("PlotSquared 7.x is required for Plot2Map to work!");
             getLogger().severe("Please update PlotSquared: https://www.spigotmc.org/resources/77506/");
-            getLogger().severe("Disabling Plot2Dynmap...");
+            getLogger().severe("Disabling Plot2Map...");
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
+        if (Bukkit.getPluginManager().getPlugin(OLD_NAME) != null) {
+            getLogger().severe("Plot2Dynmap has been renamed to Plot2Map, but both plugins are installed!");
+            getLogger().severe("Please delete the old Plot2Dynmap jar from your plugins folder and restart the server.");
+            getLogger().severe("Disabling Plot2Map...");
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        migrateConfig();
         final FileConfiguration config = getConfig();
         this.plotAreaManager = PlotSquared.get().getPlotAreaManager();
 
@@ -280,8 +297,8 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Runnable {
 
         addMaps(LayerSettings.of(config));
         if (this.maps.isEmpty()) {
-            getLogger().severe("Plot2Dynmap requires dynmap or squaremap to work, but none of them is available!");
-            getLogger().severe("Disabling Plot2Dynmap...");
+            getLogger().severe("Plot2Map requires dynmap or squaremap to work, but none of them is available!");
+            getLogger().severe("Disabling Plot2Map...");
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
@@ -324,6 +341,24 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Runnable {
         this.updatePeriod = per * 20L;
         this.stop = false;
         getServer().getScheduler().runTaskLaterAsynchronously(this, this, 420L);
+    }
+
+    /**
+     * Copies the config of Plot2Dynmap, unless there already is one for Plot2Map.
+     */
+    private void migrateConfig() {
+        final Path config = new File(getDataFolder(), "config.yml").toPath();
+        final Path oldConfig = getDataFolder().toPath().resolveSibling(OLD_NAME).resolve("config.yml");
+        if (Files.exists(config) || !Files.exists(oldConfig)) {
+            return;
+        }
+        try {
+            Files.createDirectories(config.getParent());
+            Files.copy(oldConfig, config);
+            getLogger().info("Copied the existing config of Plot2Dynmap to " + config);
+        } catch (final IOException e) {
+            getLogger().log(Level.SEVERE, "Failed to copy the existing config of Plot2Dynmap", e);
+        }
     }
 
     private void addMaps(final LayerSettings settings) {
