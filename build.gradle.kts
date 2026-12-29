@@ -45,6 +45,7 @@ dependencies {
     compileOnly(libs.worldedit)
     compileOnly(libs.dynmapCore) { isTransitive = false }
     compileOnly(libs.dynmapApi) { isTransitive = false }
+    compileOnly(libs.squaremapApi) { isTransitive = false }
     implementation(libs.bstatsBukkit)
     implementation(libs.bstatsBase)
 }
@@ -59,9 +60,10 @@ bukkit {
     main = "com.plotsquared.plot2dynmap.Plot2DynmapPlugin"
     authors = listOf("Empire92", "NotMyFault", "dordsor21")
     apiVersion = "1.20"
-    description = "This plugin adds a marker around claimed PlotSquared plots in the dynmap interface"
+    description = "This plugin adds a marker around claimed PlotSquared plots on dynmap and squaremap"
     version = rootProject.version.toString()
-    depend = listOf("PlotSquared", "dynmap")
+    depend = listOf("PlotSquared")
+    softDepend = listOf("dynmap", "squaremap")
     website = "https://modrinth.com/plugin/plot2dynmap"
 }
 
@@ -84,6 +86,7 @@ modrinth {
     changelog.set(System.getenv("RELEASE_CHANGELOG")
             ?: "The changelog is available on GitHub: https://github.com/IntellectualSites/Plot2Dynmap/releases/tag/${project.version}")
     dependencies {
-        required.project("dynmap")
+        optional.project("dynmap")
+        optional.project("squaremap")
     }
 }

@@ -4,7 +4,7 @@
 
 ## What is Plot2Dynmap?
 
-Plot2Dynmap is an official PlotSquared addon that adds a marker around every claimed plot on your Dynmap web map. Clicking a marker shows the plot ID, alias, owner, trusted players, members, flags and more.
+Plot2Dynmap is an official PlotSquared addon that adds a marker around every claimed plot on your Dynmap or squaremap web map. Clicking a marker shows the plot ID, alias, owner, trusted players, members, flags and more.
 
 ![Claimed plots outlined on the Dynmap web map](https://i.imgur.com/RbOwCuY.png)
 
@@ -16,9 +16,11 @@ Releases are available on [Modrinth](https://modrinth.com/plugin/plot2dynmap).
 
 - A Paper or Spigot server on 1.20.1, 1.20.2, 1.21.11, or 26.1.2 and newer, running Java 21 or newer
 - [PlotSquared](https://www.spigotmc.org/resources/77506/) 7.x
-- Dynmap, in a version that supports your server version. For Minecraft 26.1 and newer, use the [Dynmap Community Edition](https://github.com/webbukkit/dynmap/releases).
+- At least one of the supported web maps, in a version that supports your server version:
+  - Dynmap. For Minecraft 26.1 and newer, use the [Dynmap Community Edition](https://github.com/webbukkit/dynmap/releases).
+  - [squaremap](https://modrinth.com/plugin/squaremap), which requires Paper
 
-Plot2Dynmap only adds the markers, the map itself is rendered by Dynmap. If you see plot markers on a black background, run `/dynmap fullrender <world>` to render the existing terrain.
+Plot2Dynmap only adds the markers, the map itself is rendered by Dynmap or squaremap. If both are installed, the markers are added to both. If you see plot markers on a black background, run `/dynmap fullrender <world>` or `/squaremap fullrender <world>` to render the existing terrain.
 
 ## Configuration
 
@@ -30,14 +32,14 @@ You can change the markers in `plugins/Plot2Dynmap/config.yml`. Restart the serv
 | `layer.name` | Name of the marker layer on the web map | `PlotSquared` |
 | `layer.hidebydefault` | Hide the layer until it is enabled on the web map | `false` |
 | `layer.layerprio` | Position of the layer in the layer list | `0` |
-| `layer.minzoom` | Minimum zoom level at which the markers are shown, `0` shows them at every level | `0` |
+| `layer.minzoom` | Minimum zoom level at which the markers are shown, `0` shows them at every level. Not supported by squaremap | `0` |
 | `infowindow` | HTML of the popup. Supports `%id%`, `%creationdate%`, `%alias%`, `%owner%`, `%rating%`, `%trusted%`, `%members%`, `%denied%`, `%flags%`, `%biome%` and `%description%`. Plots with the `hide-info` flag only show their ID. | All plot details |
 | `infoelement` | HTML of a single entry in the popup. Supports `%key%` and `%values%`. | Key and value in bold |
 | `plotstyle` | Default marker style: `strokeColor`, `strokeOpacity`, `strokeWeight`, `fillColor` and `fillOpacity` | Purple outline |
 | `custstyle` | Style overrides for single plots, by plot ID (`1,2`) or world and plot ID (`plotworld/1,2`). Merged plots use the ID shown in their popup. | Example entry |
 | `ownerstyle` | Style overrides for all plots of an owner, by player name, or `-Server-` for server plots | Example entry |
 
-`custstyle` and `ownerstyle` entries support the same options as `plotstyle`, plus `label` to change the name shown for the marker:
+`custstyle` and `ownerstyle` entries support the same options as `plotstyle`, plus `label` to change the name shown for the marker. On squaremap, the name is shown when hovering over the plot:
 
 ```yaml
 custstyle:

@@ -7,6 +7,7 @@ import java.awt.geom.Area;
 import java.awt.geom.PathIterator;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -20,14 +21,29 @@ record PlotOutline(double[] x, double[] z) {
      * holes.
      */
     static List<PlotOutline> of(final Collection<CuboidRegion> regions) {
+        final Area area = toArea(regions);
+        if (area.isSingular()) {
+            return toRings(area);
+        }
+        return regions.stream().map(region -> toRings(new Area(toRectangle(region))).get(0)).toList();
+    }
+
+    /**
+     * Combines the regions of a plot into a single polygon, for maps that support polygons with holes. The first ring is the
+     * outer one, all others are holes.
+     */
+    static List<PlotOutline> rings(final Collection<CuboidRegion> regions) {
+        return toRings(toArea(regions)).stream()
+                .sorted(Comparator.comparingDouble(PlotOutline::enclosedArea).reversed())
+                .toList();
+    }
+
+    private static Area toArea(final Collection<CuboidRegion> regions) {
         final Area area = new Area();
         for (final CuboidRegion region : regions) {
             area.add(new Area(toRectangle(region)));
         }
-        if (area.isSingular()) {
-            return List.of(of(area));
-        }
-        return regions.stream().map(region -> of(new Area(toRectangle(region)))).toList();
+        return area;
     }
 
     private static Rectangle toRectangle(final CuboidRegion region) {
@@ -39,18 +55,31 @@ record PlotOutline(double[] x, double[] z) {
         );
     }
 
-    private static PlotOutline of(final Area area) {
+    private static List<PlotOutline> toRings(final Area area) {
+        final List<PlotOutline> rings = new ArrayList<>();
         final List<double[]> corners = new ArrayList<>();
         final double[] point = new double[6];
         for (final PathIterator path = area.getPathIterator(null); !path.isDone(); path.next()) {
-            if (path.currentSegment(point) != PathIterator.SEG_CLOSE) {
+            if (path.currentSegment(point) == PathIterator.SEG_CLOSE) {
+                rings.add(new PlotOutline(
+                        corners.stream().mapToDouble(corner -> corner[0]).toArray(),
+                        corners.stream().mapToDouble(corner -> corner[1]).toArray()
+                ));
+                corners.clear();
+            } else {
                 corners.add(new double[]{point[0], point[1]});
             }
         }
-        return new PlotOutline(
-                corners.stream().mapToDouble(corner -> corner[0]).toArray(),
-                corners.stream().mapToDouble(corner -> corner[1]).toArray()
-        );
+        return rings;
+    }
+
+    private double enclosedArea() {
+        double sum = 0;
+        for (int i = 0; i < this.x.length; i++) {
+            final int next = (i + 1) % this.x.length;
+            sum += this.x[i] * this.z[next] - this.x[next] * this.z[i];
+        }
+        return Math.abs(sum) / 2;
     }
 
 }

@@ -15,17 +15,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.event.Listener;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.dynmap.DynmapAPI;
-import org.dynmap.markers.AreaMarker;
-import org.dynmap.markers.MarkerAPI;
-import org.dynmap.markers.MarkerSet;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -33,13 +30,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
 import java.util.UUID;
+import java.util.logging.Level;
 import java.util.stream.Collectors;
 
-/**
- * A lot of this code is reused from the examples provided by 'mikeprimm' - creator of dynmap
- */
 @SuppressWarnings("unused")
-public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable {
+public class Plot2DynmapPlugin extends JavaPlugin implements Runnable {
 
     private static final String DEF_INFO_ELEMENT = "%key% <span style=\"font-weight:bold;\">%values%</span><br>";
     private static final String DEF_INFO_WINDOW =
@@ -54,7 +49,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
      */
     private static final String SERVER_OWNER = "-Server-";
 
-    private static MarkerSet markerSet;
+    private final List<PlotMap> maps = new ArrayList<>();
     private long updatePeriod;
     private String infoWindow;
     private String infoElement;
@@ -63,8 +58,6 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
     private Map<String, AreaStyle> cusWildStyle;
     private Map<String, AreaStyle> ownerStyle;
     private boolean stop;
-    private Map<String, AreaMarker> resAreas = new HashMap<>();
-    private final Map<String, String> labels = new HashMap<>();
     private final BiomeCache biomeCache = new BiomeCache();
     private PlotAreaManager plotAreaManager;
 
@@ -111,7 +104,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
         }
     }
 
-    private void addStyle(final String plotId, final String worldId, final AreaMarker areaMarker, final PlotWrapper plot) {
+    private AreaStyle getStyle(final String plotId, final String worldId, final PlotWrapper plot) {
         AreaStyle areaStyle = this.cusStyle.get(worldId + "/" + plotId);
         if (areaStyle == null) {
             areaStyle = this.cusStyle.get(plotId);
@@ -135,72 +128,24 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
                 areaStyle = this.ownerStyle.get(owner.toLowerCase());
             }
         }
-        if (areaStyle == null) {
-            areaStyle = this.defStyle;
-        }
-
-        int strokeColor = 0xFF0000;
-        int fillColor = 0xFF0000;
-        double strokeOpacity = areaStyle.strokeOpacity;
-        double fillOpacity = areaStyle.fillOpacity;
-        try {
-            strokeColor = Integer.parseInt(areaStyle.strokeColor.substring(1), 16);
-            fillColor = Integer.parseInt(areaStyle.fillColor.substring(1), 16);
-        } catch (final NumberFormatException e) {
-            e.printStackTrace();
-        }
-        // If 0-opacity or stroke weight, set the color to red with 0 percentage alpha channel to still be drawn and interactable
-        if (strokeOpacity == 0) {
-            strokeColor = 0xFF000000;
-            strokeOpacity = 1;
-        }
-        if (fillOpacity == 0) {
-            fillColor = 0xFF000000;
-            fillOpacity = 1;
-        }
-        areaMarker.setLineStyle(areaStyle.strokeWeight, strokeOpacity, strokeColor);
-        areaMarker.setFillStyle(fillOpacity, fillColor);
-        final String label = areaStyle.label == null ? plotId : areaStyle.label;
-        if (!label.equals(this.labels.put(areaMarker.getMarkerID(), label))) {
-            areaMarker.setLabel(label);
-        }
+        return areaStyle == null ? this.defStyle : areaStyle;
     }
 
-    private void handlePlot(final World world, final PlotWrapper plotWrapper, final Map<String, AreaMarker> newMap) {
-        final String name = plotWrapper.plotId().toCommaSeparatedString();
-
-        int i = 0;
-
-        final Plot plotObject = plotWrapper.area().getPlot(plotWrapper.plotId());
-
-        if (plotObject == null) {
+    private void addMarker(final World world, final PlotWrapper plotWrapper, final List<PlotMarker> markers) {
+        final Plot plot = plotWrapper.area().getPlot(plotWrapper.plotId());
+        if (plot == null) {
             return;
         }
-
-        for (final PlotOutline outline : PlotOutline.of(plotObject.getRegions())) {
-            final double[] x = outline.x();
-            final double[] z = outline.z();
-
-            final String markerId = world.getName() + "_" + name + (i == 0 ? "" : "-" + i);
-            AreaMarker areaMarker = this.resAreas.remove(markerId); /* Existing area? */
-            if (areaMarker == null) {
-                areaMarker = markerSet.createAreaMarker(markerId, name, false, world.getName(), x, z, false);
-                if (areaMarker == null) {
-                    return;
-                }
-            } else {
-                areaMarker.setCornerLocations(x, z); /* Replace corner locations */
-            }
-
-            addStyle(name, world.getName(), areaMarker, plotWrapper);
-
-            final String desc = formatInfoWindow(plotWrapper);
-
-            areaMarker.setDescription(desc); /* Set popup */
-
-            newMap.put(markerId, areaMarker);
-            i++;
-        }
+        final String plotId = plotWrapper.plotId().toCommaSeparatedString();
+        final AreaStyle style = getStyle(plotId, world.getName(), plotWrapper);
+        markers.add(new PlotMarker(
+                world,
+                plotId,
+                style.label() == null ? plotId : style.label(),
+                plot.getRegions(),
+                style,
+                formatInfoWindow(plotWrapper)
+        ));
     }
 
     @Override
@@ -209,7 +154,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
             return;
         }
 
-        final Map<String, AreaMarker> newMap = new HashMap<>(); /* Build new map */
+        final List<PlotMarker> markers = new ArrayList<>();
         try {
             final Collection<?> hiddenFlags = getHiddenFlags();
             for (final World world : getServer().getWorlds()) {
@@ -298,7 +243,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
                                         newDate, rating, this.biomeCache.get(plot), description,
                                         plot.getFlag(HideInfoFlag.class)
                                 );
-                        handlePlot(world, plotWrapper, newMap);
+                        addMarker(world, plotWrapper, markers);
                     }
                 }
             }
@@ -306,14 +251,13 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
             e.printStackTrace();
         }
 
-        /* Now, review old map - anything left is gone */
-        for (final AreaMarker oldMap : this.resAreas.values()) {
-            this.labels.remove(oldMap.getMarkerID());
-            oldMap.deleteMarker();
+        for (final PlotMap map : this.maps) {
+            try {
+                map.update(markers);
+            } catch (final Exception e) {
+                getLogger().log(Level.SEVERE, "Failed to update the plot markers", e);
+            }
         }
-
-        /* And replace with new map */
-        this.resAreas = newMap;
 
         getServer().getScheduler().runTaskLaterAsynchronously(this, this, updatePeriod);
     }
@@ -329,44 +273,25 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
             return;
         }
         final FileConfiguration config = getConfig();
-        final PluginManager pluginManager = getServer().getPluginManager();
-        DynmapAPI dynAPI = (DynmapAPI) pluginManager.getPlugin("dynmap");
         this.plotAreaManager = PlotSquared.get().getPlotAreaManager();
-
-        getServer().getPluginManager().registerEvents(this, this);
-        Metrics metrics = new Metrics(this, 6400);
-        MarkerAPI markerApi = dynAPI.getMarkerAPI();
-        if (markerApi == null) {
-            getLogger().severe("Error loading dynmap-API");
-            return;
-        }
 
         config.options().copyDefaults(true);
         saveConfig();
 
-        /* Now, add marker set for mobs (make it transient) */
-        markerSet = markerApi.getMarkerSet("plot2.markerset");
-        if (markerSet == null) {
-            markerSet = markerApi.createMarkerSet("plot2.markerset", config.getString("layer.name", "PlotSquared"), null, false);
-        } else {
-            markerSet.setMarkerSetLabel(config.getString("layer.name", "PlotSquared"));
-        }
-        if (markerSet == null) {
-            getLogger().severe("Error creating marker set");
+        addMaps(LayerSettings.of(config));
+        if (this.maps.isEmpty()) {
+            getLogger().severe("Plot2Dynmap requires dynmap or squaremap to work, but none of them is available!");
+            getLogger().severe("Disabling Plot2Dynmap...");
+            Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
+        final Metrics metrics = new Metrics(this, 6400);
 
-        final int minZoom = config.getInt("layer.minzoom", 0);
-        if (minZoom > 0) {
-            markerSet.setMinZoom(minZoom);
-        }
-        markerSet.setLayerPriority(config.getInt("layer.layerprio", 10));
-        markerSet.setHideByDefault(config.getBoolean("layer.hidebydefault", false));
         this.infoWindow = config.getString("infowindow", DEF_INFO_WINDOW);
         this.infoElement = config.getString("infoelement", DEF_INFO_ELEMENT);
 
         /* Get style information */
-        this.defStyle = new AreaStyle(config, "plotstyle");
+        this.defStyle = AreaStyle.of(config, "plotstyle");
         this.cusStyle = new HashMap<>();
         this.ownerStyle = new HashMap<>();
         this.cusWildStyle = new HashMap<>();
@@ -376,9 +301,9 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
 
             for (final String id : ids) {
                 if (id.indexOf('|') >= 0) {
-                    this.cusWildStyle.put(id, new AreaStyle(config, "custstyle." + id, this.defStyle));
+                    this.cusWildStyle.put(id, AreaStyle.of(config, "custstyle." + id, this.defStyle));
                 } else {
-                    this.cusStyle.put(id, new AreaStyle(config, "custstyle." + id, this.defStyle));
+                    this.cusStyle.put(id, AreaStyle.of(config, "custstyle." + id, this.defStyle));
                 }
             }
         }
@@ -387,7 +312,7 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
             final Set<String> ids = configurationSection.getKeys(false);
 
             for (final String id : ids) {
-                this.ownerStyle.put(id.toLowerCase(), new AreaStyle(config, "ownerstyle." + id, this.defStyle));
+                this.ownerStyle.put(id.toLowerCase(), AreaStyle.of(config, "ownerstyle." + id, this.defStyle));
             }
         }
 
@@ -401,32 +326,21 @@ public class Plot2DynmapPlugin extends JavaPlugin implements Listener, Runnable 
         getServer().getScheduler().runTaskLaterAsynchronously(this, this, 420L);
     }
 
-    private static final class AreaStyle {
-
-        public String strokeColor;
-        public double strokeOpacity;
-        public int strokeWeight;
-        public String fillColor;
-        public double fillOpacity;
-        public String label;
-
-        AreaStyle(final FileConfiguration config, final String path, final AreaStyle def) {
-            this.strokeColor = config.getString(path + ".strokeColor", def.strokeColor);
-            this.strokeOpacity = config.getDouble(path + ".strokeOpacity", def.strokeOpacity);
-            this.strokeWeight = config.getInt(path + ".strokeWeight", def.strokeWeight);
-            this.fillColor = config.getString(path + ".fillColor", def.fillColor);
-            this.fillOpacity = config.getDouble(path + ".fillOpacity", def.fillOpacity);
-            this.label = config.getString(path + ".label", null);
+    private void addMaps(final LayerSettings settings) {
+        final PluginManager pluginManager = getServer().getPluginManager();
+        final Plugin dynmap = pluginManager.getPlugin("dynmap");
+        if (dynmap != null && dynmap.isEnabled()) {
+            try {
+                this.maps.add(DynmapPlotMap.create(dynmap, settings));
+                getLogger().info("Displaying plots on dynmap");
+            } catch (final IllegalStateException e) {
+                getLogger().severe("Failed to set up dynmap: " + e.getMessage());
+            }
         }
-
-        AreaStyle(final FileConfiguration config, final String path) {
-            this.strokeColor = config.getString(path + ".strokeColor", "#6666CC");
-            this.strokeOpacity = config.getDouble(path + ".strokeOpacity", 0.8);
-            this.strokeWeight = config.getInt(path + ".strokeWeight", 8);
-            this.fillColor = config.getString(path + ".fillColor", "#FFFFFF");
-            this.fillOpacity = config.getDouble(path + ".fillOpacity", 0.01);
+        if (pluginManager.isPluginEnabled("squaremap")) {
+            this.maps.add(SquaremapPlotMap.create(settings));
+            getLogger().info("Displaying plots on squaremap");
         }
-
     }
 
 }
