@@ -62,7 +62,7 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         if (areaStyle == null) {
             areaStyle = this.cusStyle.get(plotId);
         }
-        if (areaStyle == null) { /* Check for wildcard style matches */
+        if (areaStyle == null) {
             for (final String wc : this.cusWildStyle.keySet()) {
                 final String[] tok = wc.split("\\|");
                 if ((tok.length == 1) && plotId.startsWith(tok[0])) {
@@ -72,7 +72,7 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
                 }
             }
         }
-        if (areaStyle == null) { /* Check for owner style matches */
+        if (areaStyle == null) {
             areaStyle = this.ownerStyle.get(plot.owner().toLowerCase());
         }
         return areaStyle == null ? this.defStyle : areaStyle;
@@ -100,9 +100,6 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         );
     }
 
-    /**
-     * Updates the markers periodically.
-     */
     @Override
     public void run() {
         updateMarkers();
@@ -111,9 +108,6 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         }
     }
 
-    /**
-     * Updates the markers soon, without affecting the periodic updates.
-     */
     private void requestUpdate() {
         if (this.stop || !this.updatePending.compareAndSet(false, true)) {
             return;
@@ -161,7 +155,6 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
 
     @Override
     public void onEnable() {
-        // Just to be safe on our side. Prior versions should not load anyway...
         if (!Bukkit.getPluginManager().getPlugin("PlotSquared").getDescription().getVersion().startsWith("7")) {
             getLogger().severe("PlotSquared 7.x is required for Plot2Map to work!");
             getLogger().severe("Please update PlotSquared: https://www.spigotmc.org/resources/77506/");
@@ -191,7 +184,6 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
 
         this.templates = new PlotTemplates(config);
 
-        /* Get style information */
         this.defStyle = AreaStyle.of(config, "plotstyle");
         this.cusStyle = new HashMap<>();
         this.ownerStyle = new HashMap<>();
@@ -220,7 +212,6 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         loadIcons();
         getCommand("plotmap").setExecutor(new PlotMapCommand(this.maps));
 
-        /* Set up update job - based on period */
         int per = config.getInt("update.period");
         if (per < 15) {
             per = 15;

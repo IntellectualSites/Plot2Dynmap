@@ -95,7 +95,7 @@ final class DynmapPlotMap implements PlotMap {
         int fillColor = style.fillRgb();
         double strokeOpacity = style.strokeOpacity();
         double fillOpacity = style.fillOpacity();
-        // If 0-opacity or stroke weight, set the color to red with 0 percentage alpha channel to still be drawn and interactable
+        // Fully transparent markers still have to be drawn to be clickable
         if (strokeOpacity == 0) {
             strokeColor = 0xFF000000;
             strokeOpacity = 1;
@@ -128,20 +128,18 @@ final class DynmapPlotMap implements PlotMap {
                 updateMarker(marker, newMarkers);
             }
 
-            /* Now, review old map - anything left is gone */
             for (final AreaMarker oldMarker : this.areaMarkers.values()) {
                 this.labels.remove(oldMarker.getMarkerID());
                 oldMarker.deleteMarker();
             }
 
-            /* And replace with new map */
             this.areaMarkers = newMarkers;
 
             updateIcons(markers);
         }
 
         /**
-         * There are only a few icons, so they are recreated on changes instead of being updated.
+         * There are only a few icons, so they are recreated on every update.
          */
         private void updateIcons(final List<PlotMarker> markers) {
             this.icons.values().forEach(Marker::deleteMarker);
@@ -200,21 +198,21 @@ final class DynmapPlotMap implements PlotMap {
                 final double[] z = outline.z();
 
                 final String markerId = worldName + "_" + marker.plotId() + (i == 0 ? "" : "-" + i);
-                AreaMarker areaMarker = this.areaMarkers.remove(markerId); /* Existing area? */
+                AreaMarker areaMarker = this.areaMarkers.remove(markerId);
                 if (areaMarker == null) {
                     areaMarker = this.markerSet.createAreaMarker(markerId, marker.plotId(), false, worldName, x, z, false);
                     if (areaMarker == null) {
                         return;
                     }
                 } else {
-                    areaMarker.setCornerLocations(x, z); /* Replace corner locations */
+                    areaMarker.setCornerLocations(x, z);
                 }
 
                 applyStyle(areaMarker, marker.style());
                 if (!marker.title().equals(this.labels.put(markerId, marker.title()))) {
                     areaMarker.setLabel(marker.title());
                 }
-                areaMarker.setDescription(marker.popup()); /* Set popup */
+                areaMarker.setDescription(marker.popup());
 
                 newMarkers.put(markerId, areaMarker);
                 i++;
