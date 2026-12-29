@@ -1,5 +1,6 @@
 package com.plotsquared.plot2map;
 
+import com.sk89q.worldedit.math.BlockVector2;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import xyz.jpenilla.squaremap.api.BukkitAdapter;
@@ -13,11 +14,15 @@ import xyz.jpenilla.squaremap.api.marker.Marker;
 import xyz.jpenilla.squaremap.api.marker.MarkerOptions;
 
 import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -26,6 +31,7 @@ import java.util.stream.IntStream;
 final class SquaremapPlotMap implements PlotMap {
 
     private final Map<PlotLayer, LayerSettings> settings;
+    private final Set<String> registeredIcons = new HashSet<>();
 
     private SquaremapPlotMap(final Map<PlotLayer, LayerSettings> settings) {
         this.settings = settings;
@@ -41,6 +47,11 @@ final class SquaremapPlotMap implements PlotMap {
         if (squaremap == null) {
             return;
         }
+        markers.stream()
+                .map(PlotMarker::icon)
+                .filter(Objects::nonNull)
+                .distinct()
+                .forEach(icon -> registerIcon(squaremap.iconRegistry(), icon));
         this.settings.forEach((layer, layerSettings) -> updateLayer(
                 squaremap,
                 Key.of(layer.squaremapKey()),
@@ -57,9 +68,10 @@ final class SquaremapPlotMap implements PlotMap {
     ) {
         final Map<World, List<Marker>> markersByWorld = new HashMap<>();
         for (final PlotMarker marker : markers) {
-            final Marker polygon = toPolygon(marker);
-            if (polygon != null) {
-                markersByWorld.computeIfAbsent(marker.world(), world -> new ArrayList<>()).add(polygon);
+            final List<Marker> worldMarkers = markersByWorld.computeIfAbsent(marker.world(), world -> new ArrayList<>());
+            worldMarkers.add(toPolygon(marker));
+            if (marker.icon() != null) {
+                worldMarkers.add(toIcon(marker));
             }
         }
         for (final World world : Bukkit.getWorlds()) {
@@ -96,9 +108,6 @@ final class SquaremapPlotMap implements PlotMap {
 
     private static Marker toPolygon(final PlotMarker marker) {
         final List<List<Point>> rings = PlotOutline.rings(marker.regions()).stream().map(SquaremapPlotMap::toPoints).toList();
-        if (rings.isEmpty()) {
-            return null;
-        }
         final AreaStyle style = marker.style();
         return Marker.polygon(rings.get(0), rings.subList(1, rings.size())).markerOptions(MarkerOptions.builder()
                 .stroke(style.strokeWeight() > 0)
@@ -111,6 +120,24 @@ final class SquaremapPlotMap implements PlotMap {
                 .fillRule(MarkerOptions.FillRule.EVENODD)
                 .hoverTooltip(marker.hover())
                 .clickTooltip(marker.popup()));
+    }
+
+    private static Marker toIcon(final PlotMarker marker) {
+        final BlockVector2 center = PlotOutline.center(marker.regions());
+        return Marker.icon(Point.of(center.x(), center.z()), Key.of(marker.icon().id()), PlotIcon.SIZE)
+                .markerOptions(MarkerOptions.builder().hoverTooltip(marker.hover()).clickTooltip(marker.popup()));
+    }
+
+    private void registerIcon(final Registry<BufferedImage> registry, final PlotIcon icon) {
+        final Key key = Key.of(icon.id());
+        final boolean registered = registry.hasEntry(key);
+        if (this.registeredIcons.add(icon.id()) && registered) {
+            // Left over from before the plugin was reloaded, the image could have changed since then
+            registry.unregister(key);
+        } else if (registered) {
+            return;
+        }
+        registry.register(key, icon.image());
     }
 
     private static List<Point> toPoints(final PlotOutline outline) {

@@ -15,12 +15,17 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.logging.Level;
+import java.util.stream.Stream;
 
 @SuppressWarnings("unused")
 public class Plot2MapPlugin extends JavaPlugin implements Runnable {
@@ -37,6 +42,7 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
     private Map<String, AreaStyle> cusStyle;
     private Map<String, AreaStyle> cusWildStyle;
     private Map<String, AreaStyle> ownerStyle;
+    private final Map<String, PlotIcon> icons = new HashMap<>();
     private boolean stop;
     private final BiomeCache biomeCache = new BiomeCache();
     private PlotAreaManager plotAreaManager;
@@ -80,7 +86,8 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
                 this.templates.hover(details, title),
                 this.templates.popup(details, title),
                 plot.getRegions(),
-                style
+                style,
+                this.icons.get(style.icon())
         );
     }
 
@@ -179,6 +186,8 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
             }
         }
 
+        loadIcons();
+
         /* Set up update job - based on period */
         int per = config.getInt("update.period");
         if (per < 15) {
@@ -204,6 +213,26 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
             saveConfig();
             getLogger().info("Took over the settings of Plot2Dynmap, except for the popup, which has a new format");
         }
+    }
+
+    private void loadIcons() {
+        final Path folder = getDataFolder().toPath().resolve("icons");
+        if (!Files.exists(folder)) {
+            saveResource("icons/star.png", false);
+        }
+        Stream.of(Stream.of(this.defStyle), this.cusStyle.values().stream(), this.cusWildStyle.values().stream(),
+                        this.ownerStyle.values().stream())
+                .flatMap(Function.identity())
+                .map(AreaStyle::icon)
+                .filter(icon -> !icon.isBlank())
+                .distinct()
+                .forEach(icon -> {
+                    try {
+                        this.icons.put(icon, PlotIcon.load(folder, icon));
+                    } catch (final IOException e) {
+                        getLogger().warning("Failed to load the icon " + icon + ": " + e.getMessage());
+                    }
+                });
     }
 
     private void addMaps(final Map<PlotLayer, LayerSettings> settings) {

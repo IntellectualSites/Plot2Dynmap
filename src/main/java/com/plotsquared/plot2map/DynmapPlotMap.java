@@ -1,11 +1,20 @@
 package com.plotsquared.plot2map;
 
+import com.sk89q.worldedit.math.BlockVector2;
 import org.bukkit.plugin.Plugin;
 import org.dynmap.DynmapAPI;
 import org.dynmap.markers.AreaMarker;
+import org.dynmap.markers.Marker;
 import org.dynmap.markers.MarkerAPI;
+import org.dynmap.markers.MarkerIcon;
 import org.dynmap.markers.MarkerSet;
 
+import javax.imageio.ImageIO;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -29,7 +38,7 @@ final class DynmapPlotMap implements PlotMap {
         final DynmapPlotMap map = new DynmapPlotMap();
         settings.forEach((layer, layerSettings) -> map.layers.put(
                 layer,
-                new DynmapLayer(createMarkerSet(markerApi, layer.dynmapId(), layerSettings))
+                new DynmapLayer(markerApi, createMarkerSet(markerApi, layer.dynmapId(), layerSettings))
         ));
         return map;
     }
@@ -78,11 +87,15 @@ final class DynmapPlotMap implements PlotMap {
 
     private static final class DynmapLayer {
 
+        private final MarkerAPI markerApi;
         private final MarkerSet markerSet;
         private final Map<String, String> labels = new HashMap<>();
+        private final Map<String, Marker> icons = new HashMap<>();
+        private final Map<String, MarkerIcon> markerIcons = new HashMap<>();
         private Map<String, AreaMarker> areaMarkers = new HashMap<>();
 
-        private DynmapLayer(final MarkerSet markerSet) {
+        private DynmapLayer(final MarkerAPI markerApi, final MarkerSet markerSet) {
+            this.markerApi = markerApi;
             this.markerSet = markerSet;
         }
 
@@ -100,6 +113,60 @@ final class DynmapPlotMap implements PlotMap {
 
             /* And replace with new map */
             this.areaMarkers = newMarkers;
+
+            updateIcons(markers);
+        }
+
+        /**
+         * There are only a few icons, so they are recreated on changes instead of being updated.
+         */
+        private void updateIcons(final List<PlotMarker> markers) {
+            this.icons.values().forEach(Marker::deleteMarker);
+            this.icons.clear();
+            for (final PlotMarker marker : markers) {
+                if (marker.icon() == null) {
+                    continue;
+                }
+                final BlockVector2 center = PlotOutline.center(marker.regions());
+                final String markerId = marker.world().getName() + "_" + marker.plotId() + "-icon";
+                final Marker icon = this.markerSet.createMarker(
+                        markerId,
+                        marker.title(),
+                        false,
+                        marker.world().getName(),
+                        center.x(),
+                        64,
+                        center.z(),
+                        getIcon(marker.icon()),
+                        false
+                );
+                if (icon != null) {
+                    icon.setDescription(marker.popup());
+                    this.icons.put(markerId, icon);
+                }
+            }
+        }
+
+        private MarkerIcon getIcon(final PlotIcon icon) {
+            return this.markerIcons.computeIfAbsent(icon.id(), id -> {
+                final MarkerIcon existing = this.markerApi.getMarkerIcon(id);
+                if (existing != null) {
+                    // The image could have changed since the icon was created
+                    existing.setMarkerIconImage(toPng(icon));
+                    return existing;
+                }
+                return this.markerApi.createMarkerIcon(id, id, toPng(icon));
+            });
+        }
+
+        private static InputStream toPng(final PlotIcon icon) {
+            final ByteArrayOutputStream out = new ByteArrayOutputStream();
+            try {
+                ImageIO.write(icon.scaledImage(), "png", out);
+            } catch (final IOException e) {
+                throw new UncheckedIOException(e);
+            }
+            return new ByteArrayInputStream(out.toByteArray());
         }
 
         private void updateMarker(final PlotMarker marker, final Map<String, AreaMarker> newMarkers) {

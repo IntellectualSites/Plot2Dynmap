@@ -1,5 +1,6 @@
 package com.plotsquared.plot2map;
 
+import com.sk89q.worldedit.math.BlockVector2;
 import com.sk89q.worldedit.regions.CuboidRegion;
 
 import java.awt.Rectangle;
@@ -36,6 +37,25 @@ record PlotOutline(double[] x, double[] z) {
         return toRings(toArea(regions)).stream()
                 .sorted(Comparator.comparingDouble(PlotOutline::enclosedArea).reversed())
                 .toList();
+    }
+
+    /**
+     * The center of a plot. If that is outside the plot, because the merged plots surround it, the center of the largest region
+     * is used.
+     */
+    static BlockVector2 center(final Collection<CuboidRegion> regions) {
+        final Rectangle bounds = toArea(regions).getBounds();
+        final int x = (int) bounds.getCenterX();
+        final int z = (int) bounds.getCenterY();
+        return regions.stream().anyMatch(region -> toRectangle(region).contains(x, z))
+                ? BlockVector2.at(x, z)
+                : regions.stream()
+                // The regions are not ordered, so the position is used to always select the same one
+                .max(Comparator.<CuboidRegion>comparingLong(region -> (long) region.getWidth() * region.getLength())
+                        .thenComparingInt(region -> -region.getMinimumPoint().z())
+                        .thenComparingInt(region -> -region.getMinimumPoint().x()))
+                .map(region -> region.getCenter().toBlockPoint().toBlockVector2())
+                .orElseThrow();
     }
 
     private static Area toArea(final Collection<CuboidRegion> regions) {

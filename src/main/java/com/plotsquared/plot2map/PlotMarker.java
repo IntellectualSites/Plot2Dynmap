@@ -12,8 +12,9 @@ import java.util.Collection;
  * @param title plain text
  * @param hover HTML shown when hovering over the plot, or null
  * @param popup HTML shown when clicking the plot
+ * @param icon  or null
  */
 record PlotMarker(PlotLayer layer, World world, String plotId, String title, String hover, String popup,
-                  Collection<CuboidRegion> regions, AreaStyle style) {
+                  Collection<CuboidRegion> regions, AreaStyle style, PlotIcon icon) {
 
 }

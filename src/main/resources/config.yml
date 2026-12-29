@@ -44,15 +44,16 @@ plotstyle:
   fillColor: '#FFFFFF'
   fillOpacity: 0.01
 
+# All styles also support an icon, which is shown in the center of the plot. Put the image in the icons folder next to this file.
 # Styles for single plots, by plot ID or world and plot ID. For example:
 # custstyle:
 #   plotworld/1,2:
 #     strokeColor: '#00FF00'
 #     label: Spawn
+#     icon: star.png
 custstyle: { }
 
-# Styles for all plots of an owner, or -Server- for server plots. For example:
-# ownerstyle:
-#   -Server-:
-#     strokeColor: '#FF0000'
-ownerstyle: { }
+# Styles for all plots of an owner, by player name, or -Server- for server plots
+ownerstyle:
+  -Server-:
+    icon: star.png

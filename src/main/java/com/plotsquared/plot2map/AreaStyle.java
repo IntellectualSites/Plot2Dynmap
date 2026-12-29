@@ -4,11 +4,12 @@ import org.bukkit.configuration.file.FileConfiguration;
 
 /**
  * @param label name shown for the marker, or null to use the alias or plot ID
+ * @param icon  file name of the icon, or empty for no icon
  */
 record AreaStyle(String strokeColor, double strokeOpacity, int strokeWeight, String fillColor, double fillOpacity,
-                 String label) {
+                 String label, String icon) {
 
-    private static final AreaStyle FALLBACK = new AreaStyle("#6666CC", 0.8, 8, "#FFFFFF", 0.01, null);
+    private static final AreaStyle FALLBACK = new AreaStyle("#6666CC", 0.8, 8, "#FFFFFF", 0.01, null, "");
     private static final int INVALID_COLOR = 0xFF0000;
 
     static AreaStyle of(final FileConfiguration config, final String path) {
@@ -22,7 +23,8 @@ record AreaStyle(String strokeColor, double strokeOpacity, int strokeWeight, Str
                 config.getInt(path + ".strokeWeight", def.strokeWeight),
                 config.getString(path + ".fillColor", def.fillColor),
                 config.getDouble(path + ".fillOpacity", def.fillOpacity),
-                config.getString(path + ".label", null)
+                config.getString(path + ".label", null),
+                config.getString(path + ".icon", def.icon)
         );
     }
 
