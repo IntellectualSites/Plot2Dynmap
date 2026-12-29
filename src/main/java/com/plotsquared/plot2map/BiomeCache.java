@@ -47,7 +47,7 @@ final class BiomeCache {
     }
 
     String get(final Plot plot) {
-        return this.biomes.getOrDefault(plot, "Unknown");
+        return this.biomes.getOrDefault(plot, "");
     }
 
     private static String format(final BiomeType biome) {

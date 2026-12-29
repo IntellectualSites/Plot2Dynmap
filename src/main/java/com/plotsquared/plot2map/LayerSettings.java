@@ -9,10 +9,10 @@ record LayerSettings(String name, boolean hideByDefault, int priority, int minZo
 
     static LayerSettings of(final FileConfiguration config) {
         return new LayerSettings(
-                config.getString("layer.name", "PlotSquared"),
-                config.getBoolean("layer.hidebydefault", false),
-                config.getInt("layer.layerprio", 10),
-                config.getInt("layer.minzoom", 0)
+                config.getString("layer.name"),
+                config.getBoolean("layer.hidebydefault"),
+                config.getInt("layer.layerprio"),
+                config.getInt("layer.minzoom")
         );
     }
 

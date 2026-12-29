@@ -1,6 +1,5 @@
 package com.plotsquared.plot2map;
 
-import org.apache.commons.lang3.StringEscapeUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 import xyz.jpenilla.squaremap.api.BukkitAdapter;
@@ -88,8 +87,8 @@ final class SquaremapPlotMap implements PlotMap {
                 .fillColor(new Color(style.fillRgb()))
                 .fillOpacity(style.fillOpacity())
                 .fillRule(MarkerOptions.FillRule.EVENODD)
-                .hoverTooltip(StringEscapeUtils.escapeHtml4(marker.label()))
-                .clickTooltip(marker.description()));
+                .hoverTooltip(marker.hover())
+                .clickTooltip(marker.popup()));
     }
 
     private static List<Point> toPoints(final PlotOutline outline) {

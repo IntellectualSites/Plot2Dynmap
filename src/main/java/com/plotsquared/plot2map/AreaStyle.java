@@ -3,7 +3,7 @@ package com.plotsquared.plot2map;
 import org.bukkit.configuration.file.FileConfiguration;
 
 /**
- * @param label name shown for the marker, or null to use the plot ID
+ * @param label name shown for the marker, or null to use the alias or plot ID
  */
 record AreaStyle(String strokeColor, double strokeOpacity, int strokeWeight, String fillColor, double fillOpacity,
                  String label) {

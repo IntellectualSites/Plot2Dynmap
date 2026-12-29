@@ -1,21 +1,51 @@
 update:
+  # Time between marker updates in seconds, at least 15
   period: 300
+
 layer:
   name: PlotSquared
   hidebydefault: false
   layerprio: 0
+  # Dynmap only, 0 shows the markers at every zoom level
   minzoom: 0
-infowindow: "<div class=\"infowindow\"><span style=\"font-size:120%;\">%id%</span><br>%creationdate%%alias%%owner%%rating%%trusted%%members%%denied%%flags%%biome%%description%</div>"
-infoelement: "%key%: <span style=\"font-weight:bold;\">%values%</span><br>"
+
+# Placeholders for all HTML below: %title% (label, alias or plot ID), %id%, %alias%, %world%, %owner%, %trusted%, %members%,
+# %denied%, %flags%, %rating%, %biome%, %created%, %description% and %head%
+popup:
+  # Shown when clicking a plot. %details% is replaced with the entries of the list below
+  html: '<div style="min-width:180px;line-height:1.5"><div style="font-size:130%;font-weight:bold">%head%%title%</div><div style="color:#888888;margin-bottom:6px">Plot %id%</div>%details%</div>'
+  # Entries without a value are left out
+  details: [ description, owner, trusted, members, denied, rating, flags, biome, created ]
+  detail: '<div><span style="color:#888888">%key%:</span> <b>%value%</b></div>'
+  # Shown instead for plots with the hide-info flag. Only %title%, %id% and %world% are available
+  hidden: '<div style="font-size:130%;font-weight:bold">%title%</div>'
+
+# Shown when hovering over a plot, squaremap only. Leave it empty to disable it
+hover:
+  html: '<b style="font-size:120%">%title%</b><br>Plot %id%<br>Owner: %owner%'
+  hidden: '<b style="font-size:120%">%title%</b>'
+
+# The head of the plot owner. When enabled, the browsers of everyone viewing the map load the images from this website
+heads:
+  enabled: false
+  url: 'https://mc-heads.net/avatar/%uuid%/32'
+
 plotstyle:
   strokeColor: '#6666CC'
   strokeOpacity: 0.8
   strokeWeight: 3
   fillColor: '#FFFFFF'
   fillOpacity: 0.01
-custstyle:
-  customregion1:
-    strokeColor: '#00FF00'
-ownerstyle:
-  kingoftheworld:
-    strokeColor: '#C0C0C0'
+
+# Styles for single plots, by plot ID or world and plot ID. For example:
+# custstyle:
+#   plotworld/1,2:
+#     strokeColor: '#00FF00'
+#     label: Spawn
+custstyle: { }
+
+# Styles for all plots of an owner, or -Server- for server plots. For example:
+# ownerstyle:
+#   -Server-:
+#     strokeColor: '#FF0000'
+ownerstyle: { }

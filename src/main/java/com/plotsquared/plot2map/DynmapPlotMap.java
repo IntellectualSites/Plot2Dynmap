@@ -84,10 +84,10 @@ final class DynmapPlotMap implements PlotMap {
             }
 
             applyStyle(areaMarker, marker.style());
-            if (!marker.label().equals(this.labels.put(markerId, marker.label()))) {
-                areaMarker.setLabel(marker.label());
+            if (!marker.title().equals(this.labels.put(markerId, marker.title()))) {
+                areaMarker.setLabel(marker.title());
             }
-            areaMarker.setDescription(marker.description()); /* Set popup */
+            areaMarker.setDescription(marker.popup()); /* Set popup */
 
             newMarkers.put(markerId, areaMarker);
             i++;
