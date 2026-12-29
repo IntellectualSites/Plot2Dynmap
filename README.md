@@ -6,7 +6,9 @@
 
 Plot2Map is an official PlotSquared addon that adds a marker around every claimed plot on your Dynmap or squaremap web map. Clicking a plot shows its ID, alias, owner, trusted players, members, flags and more. On squaremap, a short summary is shown when hovering over it.
 
-![Claimed plots outlined on the Dynmap web map](https://i.imgur.com/RbOwCuY.png)
+![Claimed plots outlined on squaremap, with the summary shown when hovering over a plot](.github/images/plots.png)
+
+![The details of a plot, shown when clicking it](.github/images/popup.png)
 
 ## Downloads
 

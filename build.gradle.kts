@@ -96,7 +96,11 @@ modrinth {
     uploadFile.set(file("build/libs/${rootProject.name}-${project.version}.jar"))
     gameVersions.addAll(supportedVersions)
     loaders.addAll(listOf("paper", "spigot"))
-    syncBodyFrom.set(rootProject.file("README.md").readText())
+    // Modrinth doesn't support relative image links
+    syncBodyFrom.set(rootProject.file("README.md").readText().replace(
+            "](.github/images/",
+            "](https://raw.githubusercontent.com/IntellectualSites/Plot2Map/main/.github/images/"
+    ))
     changelog.set(System.getenv("RELEASE_CHANGELOG")
             ?: "The changelog is available on GitHub: https://github.com/IntellectualSites/Plot2Map/releases/tag/${project.version}")
     dependencies {
