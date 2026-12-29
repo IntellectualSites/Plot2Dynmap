@@ -13,7 +13,7 @@ bstats = "3.2.1"
 
 # Gradle plugins
 shadow = "9.6.1"
-bukkityml = "0.6.0"
+bukkityml = "0.9.0"
 minotaur = "2.10.0"
 
 [libraries]
@@ -33,5 +33,5 @@ bstatsBase = { group = "org.bstats", name = "bstats-base", version.ref = "bstats
 
 [plugins]
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
-pluginyml = { id = "net.minecrell.plugin-yml.bukkit", version.ref = "bukkityml" }
+pluginyml = { id = "de.eldoria.plugin-yml.bukkit", version.ref = "bukkityml" }
 minotaur = { id = "com.modrinth.minotaur", version.ref = "minotaur" }
