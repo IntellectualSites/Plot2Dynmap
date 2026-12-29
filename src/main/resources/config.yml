@@ -24,20 +24,21 @@ links:
   squaremap: ''
   dynmap: ''
 
-# Placeholders for all HTML below: %title% (label, alias or plot ID), %id%, %alias%, %world%, %owner%, %trusted%, %members%,
+# Placeholders for all HTML below: %title% (label, alias or "Plot 1,2"), %subtitle% ("Plot 1,2", empty if that is the title), %id%,
+# %alias%, %world%, %owner%, %trusted%, %members%,
 # %denied%, %flags%, %rating%, %biome%, %created%, %description% and %head%
 popup:
   # Shown when clicking a plot. %details% is replaced with the entries of the list below
-  html: '<div style="min-width:180px;line-height:1.5"><div style="font-size:130%;font-weight:bold">%head%%title%</div><div style="color:#888888;margin-bottom:6px">Plot %id%</div>%details%</div>'
+  html: '<div style="min-width:180px;line-height:1.5"><div style="font-size:130%;font-weight:bold">%head%%title%</div><div style="color:#888888;margin-bottom:6px">%subtitle%</div>%details%</div>'
   # Entries without a value are left out
   details: [ description, owner, trusted, members, denied, rating, flags, biome, created ]
   detail: '<div><span style="color:#888888">%key%:</span> <b>%value%</b></div>'
-  # Shown instead for plots with the hide-info flag. Only %title%, %id% and %world% are available
+  # Shown instead for plots with the hide-info flag. Only %title%, %subtitle%, %id% and %world% are available
   hidden: '<div style="font-size:130%;font-weight:bold">%title%</div>'
 
 # Shown when hovering over a plot, squaremap only. Leave it empty to disable it
 hover:
-  html: '<b style="font-size:120%">%title%</b><br>Plot %id%<br>Owner: %owner%'
+  html: '<b style="font-size:120%">%title%</b><div>%subtitle%</div><div>Owner: %owner%</div>'
   hidden: '<b style="font-size:120%">%title%</b>'
 
 # The head of the plot owner. When enabled, the browsers of everyone viewing the map load the images from this website

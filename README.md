@@ -58,7 +58,7 @@ You can change the markers in `plugins/Plot2Map/config.yml`. Restart the server 
 | `custstyle` | Style overrides for single plots, by plot ID (`1,2`) or world and plot ID (`plotworld/1,2`). Merged plots use the ID shown in their popup. | Empty |
 | `ownerstyle` | Style overrides for all plots of an owner, by player name, or `-Server-` for server plots | Star icon for server plots |
 
-`popup` and `hover` support the placeholders `%title%` (the label, alias or ID of the plot), `%id%`, `%alias%`, `%world%`, `%owner%`, `%trusted%`, `%members%`, `%denied%`, `%flags%`, `%rating%`, `%biome%`, `%created%`, `%description%` and `%head%`.
+`popup` and `hover` support the placeholders `%title%` (the label or alias of the plot, or `Plot 1,2` if it has none), `%subtitle%` (`Plot 1,2`, empty if that is already the title), `%id%`, `%alias%`, `%world%`, `%owner%`, `%trusted%`, `%members%`, `%denied%`, `%flags%`, `%rating%`, `%biome%`, `%created%`, `%description%` and `%head%`.
 
 `custstyle` and `ownerstyle` entries support the same options as `plotstyle`, plus `label` to change the title of the plot. Icons are images in `plugins/Plot2Map/icons`, `star.png` is included:
 

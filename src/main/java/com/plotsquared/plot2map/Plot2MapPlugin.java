@@ -85,7 +85,7 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         if (style.label() != null) {
             title = style.label();
         } else {
-            title = details.hidden() || details.alias().isEmpty() ? details.id() : details.alias();
+            title = details.hidden() || details.alias().isEmpty() ? details.defaultTitle() : details.alias();
         }
         return new PlotMarker(
                 details.isServerPlot() ? PlotLayer.SERVER : PlotLayer.PLAYERS,

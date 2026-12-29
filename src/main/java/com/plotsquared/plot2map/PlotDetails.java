@@ -52,6 +52,13 @@ record PlotDetails(String world, String id, String alias, String owner, UUID own
         );
     }
 
+    /**
+     * Title of plots without a label or alias.
+     */
+    String defaultTitle() {
+        return "Plot " + this.id;
+    }
+
     boolean isServerPlot() {
         return this.ownerId == null;
     }

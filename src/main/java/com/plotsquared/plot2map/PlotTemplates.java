@@ -61,6 +61,8 @@ final class PlotTemplates {
     private Map<String, String> placeholders(final PlotDetails plot, final String title) {
         final Map<String, String> values = new HashMap<>();
         values.put("title", title);
+        // Without a label or alias, the title already contains the ID
+        values.put("subtitle", title.equals(plot.defaultTitle()) ? "" : plot.defaultTitle());
         values.put("id", plot.id());
         values.put("world", plot.world());
         if (!plot.hidden()) {
