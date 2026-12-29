@@ -187,6 +187,7 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         }
 
         loadIcons();
+        getCommand("plotmap").setExecutor(new PlotMapCommand(this.maps));
 
         /* Set up update job - based on period */
         int per = config.getInt("update.period");
@@ -235,19 +236,28 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
                 });
     }
 
+    private MapLink getLink(final String map) {
+        try {
+            return MapLink.of(getConfig(), map);
+        } catch (final IllegalArgumentException e) {
+            getLogger().warning("The address of " + map + " in the config is invalid: " + e.getMessage());
+            return null;
+        }
+    }
+
     private void addMaps(final Map<PlotLayer, LayerSettings> settings) {
         final PluginManager pluginManager = getServer().getPluginManager();
         final Plugin dynmap = pluginManager.getPlugin("dynmap");
         if (dynmap != null && dynmap.isEnabled()) {
             try {
-                this.maps.add(DynmapPlotMap.create(dynmap, settings));
+                this.maps.add(DynmapPlotMap.create(dynmap, settings, getLink("dynmap")));
                 getLogger().info("Displaying plots on dynmap");
             } catch (final IllegalStateException e) {
                 getLogger().severe("Failed to set up dynmap: " + e.getMessage());
             }
         }
         if (pluginManager.isPluginEnabled("squaremap")) {
-            this.maps.add(SquaremapPlotMap.create(settings));
+            this.maps.add(SquaremapPlotMap.create(settings, getLink("squaremap")));
             getLogger().info("Displaying plots on squaremap");
         }
     }

@@ -10,6 +10,7 @@ import xyz.jpenilla.squaremap.api.MapWorld;
 import xyz.jpenilla.squaremap.api.Point;
 import xyz.jpenilla.squaremap.api.Registry;
 import xyz.jpenilla.squaremap.api.Squaremap;
+import xyz.jpenilla.squaremap.api.WorldIdentifier;
 import xyz.jpenilla.squaremap.api.marker.Marker;
 import xyz.jpenilla.squaremap.api.marker.MarkerOptions;
 
@@ -31,14 +32,16 @@ import java.util.stream.IntStream;
 final class SquaremapPlotMap implements PlotMap {
 
     private final Map<PlotLayer, LayerSettings> settings;
+    private final MapLink link;
     private final Set<String> registeredIcons = new HashSet<>();
 
-    private SquaremapPlotMap(final Map<PlotLayer, LayerSettings> settings) {
+    private SquaremapPlotMap(final Map<PlotLayer, LayerSettings> settings, final MapLink link) {
         this.settings = settings;
+        this.link = link;
     }
 
-    static PlotMap create(final Map<PlotLayer, LayerSettings> settings) {
-        return new SquaremapPlotMap(settings);
+    static PlotMap create(final Map<PlotLayer, LayerSettings> settings, final MapLink link) {
+        return new SquaremapPlotMap(settings, link);
     }
 
     @Override
@@ -58,6 +61,21 @@ final class SquaremapPlotMap implements PlotMap {
                 layerSettings,
                 markers.stream().filter(marker -> marker.layer() == layer).toList()
         ));
+    }
+
+    @Override
+    public String name() {
+        return "squaremap";
+    }
+
+    @Override
+    public String link(final World world, final BlockVector2 position) {
+        final Squaremap squaremap = Bukkit.getServicesManager().load(Squaremap.class);
+        final WorldIdentifier identifier = BukkitAdapter.worldIdentifier(world);
+        if (this.link == null || squaremap == null || squaremap.getWorldIfEnabled(identifier).isEmpty()) {
+            return null;
+        }
+        return this.link.to("world", identifier.asString().replace(':', '_'), position.x(), position.z());
     }
 
     private static void updateLayer(

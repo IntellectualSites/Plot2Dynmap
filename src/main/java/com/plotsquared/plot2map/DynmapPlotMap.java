@@ -1,6 +1,7 @@
 package com.plotsquared.plot2map;
 
 import com.sk89q.worldedit.math.BlockVector2;
+import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 import org.dynmap.DynmapAPI;
 import org.dynmap.markers.AreaMarker;
@@ -25,17 +26,27 @@ import java.util.Map;
  */
 final class DynmapPlotMap implements PlotMap {
 
+    /**
+     * The default zoom level is too far away to recognize a single plot.
+     */
+    private static final int LINK_ZOOM = 6;
+
     private final Map<PlotLayer, DynmapLayer> layers = new EnumMap<>(PlotLayer.class);
+    private final MapLink link;
+
+    private DynmapPlotMap(final MapLink link) {
+        this.link = link;
+    }
 
     /**
      * @throws IllegalStateException if dynmap failed to provide its marker API
      */
-    static PlotMap create(final Plugin dynmap, final Map<PlotLayer, LayerSettings> settings) {
+    static PlotMap create(final Plugin dynmap, final Map<PlotLayer, LayerSettings> settings, final MapLink link) {
         final MarkerAPI markerApi = ((DynmapAPI) dynmap).getMarkerAPI();
         if (markerApi == null) {
             throw new IllegalStateException("The marker API is not available");
         }
-        final DynmapPlotMap map = new DynmapPlotMap();
+        final DynmapPlotMap map = new DynmapPlotMap(link);
         settings.forEach((layer, layerSettings) -> map.layers.put(
                 layer,
                 new DynmapLayer(markerApi, createMarkerSet(markerApi, layer.dynmapId(), layerSettings))
@@ -65,6 +76,18 @@ final class DynmapPlotMap implements PlotMap {
     public void update(final List<PlotMarker> markers) {
         this.layers.forEach((layer, dynmapLayer) ->
                 dynmapLayer.update(markers.stream().filter(marker -> marker.layer() == layer).toList()));
+    }
+
+    @Override
+    public String name() {
+        return "Dynmap";
+    }
+
+    @Override
+    public String link(final World world, final BlockVector2 position) {
+        return this.link == null
+                ? null
+                : this.link.to("worldname", world.getName(), position.x(), position.z()) + "&y=64&zoom=" + LINK_ZOOM;
     }
 
     private static void applyStyle(final AreaMarker areaMarker, final AreaStyle style) {

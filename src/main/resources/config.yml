@@ -16,6 +16,12 @@ layers:
     layerprio: 1
     minzoom: 0
 
+# Public addresses of your web maps, for example https://map.example.com. Players can open their plot on the map with /plotmap.
+# Leave them empty to not show a link
+links:
+  squaremap: ''
+  dynmap: ''
+
 # Placeholders for all HTML below: %title% (label, alias or plot ID), %id%, %alias%, %world%, %owner%, %trusted%, %members%,
 # %denied%, %flags%, %rating%, %biome%, %created%, %description% and %head%
 popup:

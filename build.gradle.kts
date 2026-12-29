@@ -1,4 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import net.minecrell.pluginyml.bukkit.BukkitPluginDescription
 
 plugins {
     java
@@ -65,6 +66,19 @@ bukkit {
     depend = listOf("PlotSquared")
     softDepend = listOf("dynmap", "squaremap")
     website = "https://modrinth.com/plugin/plot2map"
+    commands {
+        register("plotmap") {
+            description = "Shows a link to a plot on the web map"
+            usage = "/plotmap [plot]"
+            permission = "plot2map.command.plotmap"
+        }
+    }
+    permissions {
+        register("plot2map.command.plotmap") {
+            description = "Allows using /plotmap"
+            default = BukkitPluginDescription.Permission.Default.TRUE
+        }
+    }
 }
 
 tasks.named("build").configure {
