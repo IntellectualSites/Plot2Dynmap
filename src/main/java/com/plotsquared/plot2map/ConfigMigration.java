@@ -8,7 +8,7 @@ import org.bukkit.configuration.file.FileConfiguration;
  */
 final class ConfigMigration {
 
-    private static final String[] SECTIONS = {"update", "layer", "plotstyle", "custstyle", "ownerstyle"};
+    private static final String[] SECTIONS = {"update", "plotstyle", "custstyle", "ownerstyle"};
 
     private ConfigMigration() {
     }
@@ -19,6 +19,13 @@ final class ConfigMigration {
             if (section != null) {
                 copy(section, config, name);
             }
+        }
+        final ConfigurationSection layer = oldConfig.getConfigurationSection("layer");
+        if (layer != null) {
+            copy(layer, config, PlotLayer.PLAYERS.configPath());
+            // Server plots were part of the same layer, so they should stay hidden if it was
+            config.set(PlotLayer.SERVER.configPath() + ".hidebydefault", layer.getBoolean("hidebydefault"));
+            config.set(PlotLayer.SERVER.configPath() + ".minzoom", layer.getInt("minzoom"));
         }
     }
 

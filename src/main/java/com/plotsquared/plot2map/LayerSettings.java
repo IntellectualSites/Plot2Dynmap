@@ -2,18 +2,25 @@ package com.plotsquared.plot2map;
 
 import org.bukkit.configuration.file.FileConfiguration;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 /**
- * The settings of the marker layer.
+ * The settings of a marker layer.
  */
 record LayerSettings(String name, boolean hideByDefault, int priority, int minZoom) {
 
-    static LayerSettings of(final FileConfiguration config) {
-        return new LayerSettings(
-                config.getString("layer.name"),
-                config.getBoolean("layer.hidebydefault"),
-                config.getInt("layer.layerprio"),
-                config.getInt("layer.minzoom")
-        );
+    static Map<PlotLayer, LayerSettings> of(final FileConfiguration config) {
+        final Map<PlotLayer, LayerSettings> settings = new EnumMap<>(PlotLayer.class);
+        for (final PlotLayer layer : PlotLayer.values()) {
+            settings.put(layer, new LayerSettings(
+                    config.getString(layer.configPath() + ".name"),
+                    config.getBoolean(layer.configPath() + ".hidebydefault"),
+                    config.getInt(layer.configPath() + ".layerprio"),
+                    config.getInt(layer.configPath() + ".minzoom")
+            ));
+        }
+        return settings;
     }
 
 }

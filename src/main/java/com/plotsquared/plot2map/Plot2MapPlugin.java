@@ -73,6 +73,7 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
             title = details.hidden() || details.alias().isEmpty() ? details.id() : details.alias();
         }
         return new PlotMarker(
+                details.isServerPlot() ? PlotLayer.SERVER : PlotLayer.PLAYERS,
                 world,
                 details.id(),
                 title,
@@ -205,7 +206,7 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
         }
     }
 
-    private void addMaps(final LayerSettings settings) {
+    private void addMaps(final Map<PlotLayer, LayerSettings> settings) {
         final PluginManager pluginManager = getServer().getPluginManager();
         final Plugin dynmap = pluginManager.getPlugin("dynmap");
         if (dynmap != null && dynmap.isEnabled()) {

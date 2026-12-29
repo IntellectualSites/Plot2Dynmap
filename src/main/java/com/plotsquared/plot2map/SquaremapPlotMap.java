@@ -25,15 +25,13 @@ import java.util.stream.IntStream;
  */
 final class SquaremapPlotMap implements PlotMap {
 
-    private static final Key LAYER_KEY = Key.of("plotsquared_plots");
+    private final Map<PlotLayer, LayerSettings> settings;
 
-    private final LayerSettings settings;
-
-    private SquaremapPlotMap(final LayerSettings settings) {
+    private SquaremapPlotMap(final Map<PlotLayer, LayerSettings> settings) {
         this.settings = settings;
     }
 
-    static PlotMap create(final LayerSettings settings) {
+    static PlotMap create(final Map<PlotLayer, LayerSettings> settings) {
         return new SquaremapPlotMap(settings);
     }
 
@@ -43,6 +41,20 @@ final class SquaremapPlotMap implements PlotMap {
         if (squaremap == null) {
             return;
         }
+        this.settings.forEach((layer, layerSettings) -> updateLayer(
+                squaremap,
+                Key.of(layer.squaremapKey()),
+                layerSettings,
+                markers.stream().filter(marker -> marker.layer() == layer).toList()
+        ));
+    }
+
+    private static void updateLayer(
+            final Squaremap squaremap,
+            final Key key,
+            final LayerSettings settings,
+            final List<PlotMarker> markers
+    ) {
         final Map<World, List<Marker>> markersByWorld = new HashMap<>();
         for (final PlotMarker marker : markers) {
             final Marker polygon = toPolygon(marker);
@@ -52,23 +64,33 @@ final class SquaremapPlotMap implements PlotMap {
         }
         for (final World world : Bukkit.getWorlds()) {
             squaremap.getWorldIfEnabled(BukkitAdapter.worldIdentifier(world))
-                    .ifPresent(mapWorld -> updateLayer(mapWorld, markersByWorld.getOrDefault(world, List.of())));
+                    .ifPresent(mapWorld -> updateLayer(
+                            mapWorld,
+                            key,
+                            settings,
+                            List.copyOf(markersByWorld.getOrDefault(world, List.of()))
+                    ));
         }
     }
 
-    private void updateLayer(final MapWorld mapWorld, final List<Marker> markers) {
+    private static void updateLayer(
+            final MapWorld mapWorld,
+            final Key key,
+            final LayerSettings settings,
+            final List<Marker> markers
+    ) {
         // The registry is replaced when squaremap is reloaded, so the layer has to be looked up on every update
         final Registry<LayerProvider> layers = mapWorld.layerRegistry();
-        if (layers.hasEntry(LAYER_KEY)) {
-            if (layers.get(LAYER_KEY) instanceof PlotLayer layer) {
-                layer.markers = List.copyOf(markers);
+        if (layers.hasEntry(key)) {
+            if (layers.get(key) instanceof SquaremapLayer layer) {
+                layer.markers = markers;
                 return;
             }
             // Left over from before the plugin was reloaded
-            layers.unregister(LAYER_KEY);
+            layers.unregister(key);
         }
         if (!markers.isEmpty()) {
-            layers.register(LAYER_KEY, new PlotLayer(this.settings, List.copyOf(markers)));
+            layers.register(key, new SquaremapLayer(settings, markers));
         }
     }
 
@@ -97,12 +119,12 @@ final class SquaremapPlotMap implements PlotMap {
                 .toList();
     }
 
-    private static final class PlotLayer implements LayerProvider {
+    private static final class SquaremapLayer implements LayerProvider {
 
         private final LayerSettings settings;
         private volatile List<Marker> markers;
 
-        private PlotLayer(final LayerSettings settings, final List<Marker> markers) {
+        private SquaremapLayer(final LayerSettings settings, final List<Marker> markers) {
             this.settings = settings;
             this.markers = markers;
         }

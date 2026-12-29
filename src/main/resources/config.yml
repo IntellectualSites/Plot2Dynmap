@@ -2,12 +2,19 @@ update:
   # Time between marker updates in seconds, at least 15
   period: 300
 
-layer:
-  name: PlotSquared
-  hidebydefault: false
-  layerprio: 0
-  # Dynmap only, 0 shows the markers at every zoom level
-  minzoom: 0
+# Player and server plots can be toggled separately on the web map
+layers:
+  players:
+    name: Plots
+    hidebydefault: false
+    layerprio: 0
+    # Dynmap only, 0 shows the markers at every zoom level
+    minzoom: 0
+  server:
+    name: Server plots
+    hidebydefault: false
+    layerprio: 1
+    minzoom: 0
 
 # Placeholders for all HTML below: %title% (label, alias or plot ID), %id%, %alias%, %world%, %owner%, %trusted%, %members%,
 # %denied%, %flags%, %rating%, %biome%, %created%, %description% and %head%
