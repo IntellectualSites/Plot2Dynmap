@@ -4,7 +4,7 @@
 
 ## What is Plot2Map?
 
-Plot2Map is an official PlotSquared addon that adds a marker around every claimed plot on your Dynmap or squaremap web map. Clicking a marker shows the plot ID, alias, owner, trusted players, members, flags and more.
+Plot2Map is an official PlotSquared addon that adds a marker around every claimed plot on your Dynmap or squaremap web map. Clicking a plot shows its ID, alias, owner, trusted players, members, flags and more. On squaremap, a short summary is shown when hovering over it.
 
 ![Claimed plots outlined on the Dynmap web map](https://i.imgur.com/RbOwCuY.png)
 
@@ -26,7 +26,13 @@ Plot2Map only adds the markers, the map itself is rendered by Dynmap or squarema
 
 Plot2Map is the new name of Plot2Dynmap. To update, delete the old `Plot2Dynmap` jar from your `plugins` folder before adding the new one. Plot2Map does not start while Plot2Dynmap is still installed.
 
-Your existing `plugins/Plot2Dynmap/config.yml` is copied to `plugins/Plot2Map` on the first start. You can delete the old folder afterwards.
+The settings and styles of `plugins/Plot2Dynmap/config.yml` are taken over on the first start. The popup has a new format, so changes to `infowindow` and `infoelement` are not taken over. You can delete the old folder afterwards.
+
+## Commands
+
+| Command | Description | Permission |
+|---|---|---|
+| `/plotmap [plot]` | Shows a link that opens the plot you are standing on, or the given plot, on the web map. Requires `links` in the config. | `plot2map.command.plotmap`, granted by default |
 
 ## Configuration
 
@@ -35,29 +41,36 @@ You can change the markers in `plugins/Plot2Map/config.yml`. Restart the server 
 | Option | Description | Default |
 |---|---|---|
 | `update.period` | Time between marker updates in seconds, at least `15` | `300` |
-| `layer.name` | Name of the marker layer on the web map | `PlotSquared` |
-| `layer.hidebydefault` | Hide the layer until it is enabled on the web map | `false` |
-| `layer.layerprio` | Position of the layer in the layer list | `0` |
-| `layer.minzoom` | Minimum zoom level at which the markers are shown, `0` shows them at every level. Not supported by squaremap | `0` |
-| `infowindow` | HTML of the popup. Supports `%id%`, `%creationdate%`, `%alias%`, `%owner%`, `%rating%`, `%trusted%`, `%members%`, `%denied%`, `%flags%`, `%biome%` and `%description%`. Plots with the `hide-info` flag only show their ID. | All plot details |
-| `infoelement` | HTML of a single entry in the popup. Supports `%key%` and `%values%`. | Key and value in bold |
-| `plotstyle` | Default marker style: `strokeColor`, `strokeOpacity`, `strokeWeight`, `fillColor` and `fillOpacity` | Purple outline |
-| `custstyle` | Style overrides for single plots, by plot ID (`1,2`) or world and plot ID (`plotworld/1,2`). Merged plots use the ID shown in their popup. | Example entry |
-| `ownerstyle` | Style overrides for all plots of an owner, by player name, or `-Server-` for server plots | Example entry |
+| `layers.players`, `layers.server` | Player and server plots can be toggled separately on the web map | |
+| `layers.<layer>.name` | Name of the layer on the web map | `Plots`, `Server plots` |
+| `layers.<layer>.hidebydefault` | Hide the layer until it is enabled on the web map | `false` |
+| `layers.<layer>.layerprio` | Position of the layer in the layer list | `0`, `1` |
+| `layers.<layer>.minzoom` | Minimum zoom level at which the markers are shown, `0` shows them at every level. Not supported by squaremap | `0` |
+| `links.squaremap`, `links.dynmap` | Public address of the web map, used by `/plotmap` | Empty |
+| `popup.html` | HTML shown when clicking a plot | Title and details |
+| `popup.details` | The entries `%details%` is replaced with. Entries without a value are left out | All |
+| `popup.detail` | HTML of a single entry, supports `%key%` and `%value%` | |
+| `hover.html` | HTML shown when hovering over a plot, leave it empty to disable it. Not supported by Dynmap | Title, ID and owner |
+| `popup.hidden`, `hover.hidden` | Shown instead for plots with the `hide-info` flag | Title |
+| `heads.enabled` | Show the head of the plot owner. The browsers of everyone viewing the map load the images from the website in `heads.url` | `false` |
+| `plotstyle` | Default marker style: `strokeColor`, `strokeOpacity`, `strokeWeight`, `fillColor`, `fillOpacity` and `icon` | Purple outline |
+| `custstyle` | Style overrides for single plots, by plot ID (`1,2`) or world and plot ID (`plotworld/1,2`). Merged plots use the ID shown in their popup. | Empty |
+| `ownerstyle` | Style overrides for all plots of an owner, by player name, or `-Server-` for server plots | Star icon for server plots |
 
-`custstyle` and `ownerstyle` entries support the same options as `plotstyle`, plus `label` to change the name shown for the marker. On squaremap, the name is shown when hovering over the plot:
+`popup` and `hover` support the placeholders `%title%` (the label, alias or ID of the plot), `%id%`, `%alias%`, `%world%`, `%owner%`, `%trusted%`, `%members%`, `%denied%`, `%flags%`, `%rating%`, `%biome%`, `%created%`, `%description%` and `%head%`.
+
+`custstyle` and `ownerstyle` entries support the same options as `plotstyle`, plus `label` to change the title of the plot. Icons are images in `plugins/Plot2Map/icons`, `star.png` is included:
 
 ```yaml
 custstyle:
   1,2:
     strokeColor: '#00FF00'
     label: 'Spawn'
+    icon: 'star.png'
 ownerstyle:
   -Server-:
     strokeColor: '#FF0000'
 ```
-
-New placeholders are not added to an existing `infowindow` when updating the plugin, add them yourself if you want to use them.
 
 ## Support
 
