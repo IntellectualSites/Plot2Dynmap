@@ -3,6 +3,7 @@ package com.plotsquared.plot2map;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.plot.Plot;
 import com.plotsquared.core.plot.world.PlotAreaManager;
+import com.plotsquared.core.plot.world.SinglePlotArea;
 import com.plotsquared.core.util.query.PlotQuery;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
@@ -131,6 +132,8 @@ public class Plot2MapPlugin extends JavaPlugin implements Runnable {
                     // Merged plots share a single marker, which is drawn for their base plot
                     final List<Plot> plots = PlotQuery.newQuery().inWorld(world.getName()).asList().stream()
                             .filter(plot -> plot.hasOwner() && plot.isBasePlot())
+                            // These plots are an entire world, so there is no outline to draw
+                            .filter(plot -> !(plot.getArea() instanceof SinglePlotArea))
                             .toList();
                     if (this.templates.usesBiome()) {
                         this.biomeCache.update(world, plots);
